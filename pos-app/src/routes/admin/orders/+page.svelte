@@ -2,7 +2,7 @@
 	import { Funnel, Trash } from 'lucide-svelte';
 </script>
 
-<div class="m-3 h-[calc(100vh-6rem)] overflow-auto">
+<section class="m-3 h-[calc(100vh-6rem)] overflow-auto">
 	<div class="min-h-30 rounded-sm bg-gray-400"></div>
 	<div class="mt-5 flex items-center gap-1">
 		<Funnel class="flex items-center justify-center rounded-full bg-orange-200 p-2" size={40} />
@@ -16,4 +16,4 @@
 			<Trash size={20} />
 		</a>
 	</div>
-</div>
+</section>

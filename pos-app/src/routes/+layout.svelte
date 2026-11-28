@@ -25,9 +25,7 @@
 </svelte:head>
 
 <Navbar />
-<main>
-	{@render children()}
-</main>
+{@render children()}
 
 <style>
 	:global(body) {
