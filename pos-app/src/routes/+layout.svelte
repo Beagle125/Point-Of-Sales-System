@@ -3,6 +3,7 @@
 	import favicon from '#lib/assets/favicon.svg';
 	import type { LayoutProps } from './$types';
 	import { onNavigate } from '$app/navigation';
+	import Navbar from '#lib/components/Navbar.svelte';
 
 	let { children }: LayoutProps = $props();
 
@@ -23,9 +24,13 @@
 	<link rel="icon" href={favicon} />
 </svelte:head>
 
-<nav>
-	<h1>Nav</h1>
-</nav>
+<Navbar />
 <main>
 	{@render children()}
 </main>
+
+<style>
+	:global(body) {
+		font-family: 'Inika', serif;
+	}
+</style>
