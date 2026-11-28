@@ -1,6 +1,30 @@
 <script>
 	import { Funnel, Plus, Trash } from 'lucide-svelte';
+
+	let isModalClosed = $state(true);
 </script>
+
+<div
+	class:hidden={isModalClosed}
+	class=" absolute top-0 left-0 z-1000 h-screen w-screen bg-black opacity-50"
+></div>
+<div
+	class:hidden={isModalClosed}
+	class=" absolute top-0 left-0 flex h-screen w-screen items-center justify-center"
+>
+	<div class="z-1001 grid h-50 w-[50vw] grid-rows-[1fr_auto] rounded-sm bg-white">
+		<h1 class="place-self-center text-xl">Are you sure you want to delete this?</h1>
+		<div class="grid grid-cols-2">
+			<button class="cursor-pointer bg-red-500 p-2 uppercase" onclick={() => (isModalClosed = true)}
+				>No</button
+			>
+			<button
+				class="cursor-pointer bg-yellow-950 p-2 text-white uppercase"
+				onclick={() => (isModalClosed = true)}>Yes</button
+			>
+		</div>
+	</div>
+</div>
 
 <section class="m-3 h-[calc(100vh-6rem)] overflow-auto">
 	<div class="min-h-30 rounded-sm bg-gray-400"></div>
@@ -10,12 +34,9 @@
 		>
 	</div>
 	<div class="mt-5 flex flex-col gap-1">
-		<a
-			href="/admin/locations/1"
-			class="flex items-center justify-between rounded-full bg-gray-200 px-5 py-2 uppercase"
-		>
-			<span>Location 1</span>
-			<Trash size={20} />
-		</a>
+		<div class="flex items-center justify-between rounded-full bg-gray-200 px-5 uppercase">
+			<a href="/admin/locations/1" class="block w-full">Location 1</a>
+			<Trash size={55} class="cursor-pointer px-4" onclick={() => (isModalClosed = false)} />
+		</div>
 	</div>
 </section>
