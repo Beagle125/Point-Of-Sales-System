@@ -1,7 +1,10 @@
 <!-- Button Info -->
 <script module lang="ts">
-	export const icon = '/products.jpg';
+	import { page } from '$app/state';
+
 	export const text = 'Products';
+
+	let id = $derived(page.params.id);
 </script>
 
 <script lang="ts">
@@ -129,6 +132,7 @@
 </script>
 
 <form method="POST" onsubmit={createProduct}>
+	<h1>Product Id: {id}</h1>
 	<label>
 		Product name
 		<input type="text" name="name" required />
