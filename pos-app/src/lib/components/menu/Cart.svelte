@@ -2,7 +2,7 @@
 	import { CircleX } from 'lucide-svelte';
 </script>
 
-<div class="relative m-15 h-[25vh] overflow-y-auto">
+<div class="relative mx-5 mb-5 h-1/2 overflow-y-auto">
 	<!-- repeat for each product_order -->
 	<div class="mt-5 flex items-center justify-between">
 		<span>Vanilla Shake</span>
