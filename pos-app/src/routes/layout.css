@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 
 @import '@fontsource/fira-sans';
-@import '@skeletonlabs/skeleton'; 
-@import '@skeletonlabs/skeleton-svelte'; 
-@import '../poxly-v2.css'; 
+@import '@skeletonlabs/skeleton';
+@import '@skeletonlabs/skeleton-svelte';
+@import '../poxly-v2.css';
