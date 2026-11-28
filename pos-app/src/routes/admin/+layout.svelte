@@ -4,7 +4,7 @@
 	let { children }: LayoutProps = $props();
 </script>
 
-<div class="grid grid-cols-[20vw_1fr_20vw]">
+<div class="grid h-[calc(100vh-4rem)] grid-cols-[20vw_1fr_20vw]">
 	<aside class="bg-gray-900 p-5">
 		<ul class="flex flex-col gap-1">
 			<li>
