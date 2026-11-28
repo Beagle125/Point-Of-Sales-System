@@ -9,7 +9,7 @@
 		<div class="relative flex items-center gap-10">
 			<span class="-translate-y-3 text-4xl">1</span>
 			<span class="l-2 absolute right-1 bottom-0 -left-2">₱10</span>
-			<CircleX />
+			<CircleX class="cursor-pointer" />
 		</div>
 	</div>
 	<div class="mt-5 flex items-center justify-between">
@@ -17,7 +17,7 @@
 		<div class="relative flex items-center gap-10">
 			<span class="-translate-y-3 text-4xl">1</span>
 			<span class="l-2 absolute right-1 bottom-0 -left-2">₱10</span>
-			<CircleX />
+			<CircleX class="cursor-pointer" />
 		</div>
 	</div>
 	<button
