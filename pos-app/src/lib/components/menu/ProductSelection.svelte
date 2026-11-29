@@ -17,7 +17,7 @@
 	let { cart }: Props = $props()
 
 	function addToCart(item: Item) {
-		const id = Math.floor(Math.random() * 99999999) + 1;
+		const id = crypto.randomUUID();
 		const actual: Item = {
 			id: id.toString(),
 			name: item.name,
