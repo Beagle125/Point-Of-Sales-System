@@ -1,13 +1,22 @@
 services:
   pos-app:
-    build: ./pos-app
+    build:
+      context: ./pos-app
+      args:
+        DATABASE_URL: "mysql://${MYSQL_USER:-root}:${MYSQL_PASSWORD:-password}@pos-db:3306/${MYSQL_DATABASE:-local}"
     environment:
       DATABASE_URL: "mysql://${MYSQL_USER}:${MYSQL_PASSWORD}@pos-db:3306/${MYSQL_DATABASE:-local}"
+      DRIZZLE_MIGRATIONS_DIR: "/app/drizzle"
     ports:
       - "5173:5173"
+    depends_on:
+      pos-db:
+        condition: service_healthy
+    restart: unless-stopped
 
   pos-db:
-    build: ./pos-db
+    build:
+      context: ./pos-db
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: ${MYSQL_DATABASE}
@@ -17,3 +26,10 @@ services:
       - "3307:3306"
     volumes:
       - ./pos-db/db-files:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
