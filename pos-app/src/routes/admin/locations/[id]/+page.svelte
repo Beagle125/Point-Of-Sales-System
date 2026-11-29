@@ -129,7 +129,9 @@
 	<div>
 		<div class="flex justify-between">
 			<h1 class="text-xl">Taft, Manila M Kawate Street Metro Manila</h1>
-			<MoveLeft />
+			<a href="/admin/locations">
+				<MoveLeft class="cursor-pointer" />
+			</a>
 		</div>
 		<form class="mt-5 flex flex-col gap-3">
 			<div class="flex flex-col">
