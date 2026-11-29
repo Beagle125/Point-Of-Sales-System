@@ -12,14 +12,15 @@
 	class:hidden={isModalClosed}
 	class=" absolute top-0 left-0 flex h-screen w-screen items-center justify-center"
 >
-	<div class="z-1001 grid h-50 w-[50vw] grid-rows-[1fr_auto] rounded-sm bg-white">
-		<h1 class="place-self-center text-xl">Are you sure you want to delete this?</h1>
+	<div class="z-1001 grid h-100 w-[50vw] grid-rows-[1fr_auto] rounded-md bg-white">
+		<span class="place-self-center text-2xl">Are you sure you want to delete this?</span>
 		<div class="grid grid-cols-2">
-			<button class="cursor-pointer bg-red-500 p-2 uppercase" onclick={() => (isModalClosed = true)}
-				>No</button
+			<button
+				class="cursor-pointer bg-red-500 p-4 text-white uppercase"
+				onclick={() => (isModalClosed = true)}>No</button
 			>
 			<button
-				class="cursor-pointer bg-yellow-950 p-2 text-white uppercase"
+				class="cursor-pointer bg-yellow-950 p-4 text-white uppercase"
 				onclick={() => (isModalClosed = true)}>Yes</button
 			>
 		</div>
