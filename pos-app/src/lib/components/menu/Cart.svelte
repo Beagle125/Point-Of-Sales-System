@@ -1,27 +1,50 @@
 <script lang="ts">
-	import { CircleX } from 'lucide-svelte';
+	import CartItem from '../elements/CartItem.svelte';
+	import type { Item } from '../interfaces/Item';
+
+	interface Props {
+		cart: Array<Item>
+	}
+
+	let { cart = $bindable([]) }: Props = $props()
+
+	function removeItem(id: string) {
+		const index = cart.findIndex((item) => item.id === id);
+		if (index !== -1) {
+			cart.splice(index, 1);
+		}
+	}
+
+	function clearCart() {
+		cart.splice(0, cart.length);
+	}
 </script>
 
-<div class="relative mx-5 mb-5 h-1/2 overflow-y-auto">
-	<!-- repeat for each product_order -->
-	<div class="mt-5 flex items-center justify-between">
-		<span>Vanilla Shake</span>
-		<div class="relative flex items-center gap-10">
-			<span class="-translate-y-3 text-4xl">1</span>
-			<span class="l-2 absolute right-1 bottom-0 -left-2">₱10</span>
-			<CircleX class="cursor-pointer" />
+<div class="flex flex-col pt-2 p-4 h-1/2 gap-2 bg-surface-800">
+	<h1 class="text-center text-3xl pt-2 shrink-0 text-surface-50">Cart</h1>
+
+	<div class="flex-11 min-h-0 overflow-y-scroll scrollbar-gutter-both">
+		<div class="flex flex-col gap-4 p-4">
+			{#each cart as item, i (item.id)}
+				<CartItem 
+					{item} 
+					bind:count={cart[i].count} 
+					onremove={() => removeItem(item.id)} 
+				/>
+			{:else}
+				<p class="mt-10 text-center text-2xl text-surface-300">Your cart is empty.</p>
+			{/each}
 		</div>
 	</div>
-	<div class="mt-5 flex items-center justify-between">
-		<span>Vanilla Shake</span>
-		<div class="relative flex items-center gap-10">
-			<span class="-translate-y-3 text-4xl">1</span>
-			<span class="l-2 absolute right-1 bottom-0 -left-2">₱10</span>
-			<CircleX class="cursor-pointer" />
-		</div>
+
+	<div class="flex flex-1 justify-end items-end">
+		{#if cart.length > 0}
+			<button
+				onclick={clearCart}
+				class="cursor-pointer rounded-full bg-red-500 px-3 py-2 text-white hover:bg-red-600"
+			>
+				Clear products
+			</button>
+		{/if}
 	</div>
-	<button
-		class="absolute right-0 bottom-0 cursor-pointer rounded-full bg-red-500 px-3 py-2 text-white"
-		>Clear products</button
-	>
 </div>

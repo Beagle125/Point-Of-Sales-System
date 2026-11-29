@@ -1,15 +1,27 @@
 <script lang="ts">
 	import Logo from '../assets/favicon.svg';
 	import '@fontsource/inika';
+
+	let home = $state()
+	let admin = $state()
+	let active = $derived(home)
+
 </script>
 
-<nav class="grid h-16 grid-cols-3 items-center bg-gray-800 text-white">
-	<img src={Logo} alt="Logo" class="size-10" />
+<nav class="flex h-16 justify-between items-center bg-surface-950 text-surface-50">
+	<div class="p-4">
+		<img src={Logo} alt="Logo" class="size-10" />
+	</div>
 	<ul class="justify-self-center">
-		<li>
-			<a href="/" class="inline-block p-5 hover:bg-orange-100 hover:text-black">Menu</a>
-			<a href="/admin/orders" class="inline-block p-5 hover:bg-orange-100 hover:text-black">Admin</a
+		<li class="">
+			<a bind:this={home} onclick={(event) => {active = event.currentTarget}} 
+				href="/" class="inline-block p-5 hover:bg-primary-400 transition-all
+				{active == home ? "bg-primary-400" : ""}">Menu</a>
+			<a bind:this={admin} onclick={(event) => {active = event.currentTarget}} 
+				href="/admin/orders" class="inline-block p-5 hover:bg-primary-400 transition-all
+				{active == admin ? "bg-primary-400" : ""}">Admin</a
 			>
 		</li>
 	</ul>
+	<div></div>
 </nav>

@@ -1,20 +1,62 @@
-<div class="flex h-full flex-col justify-between bg-orange-200 px-5 py-5">
-	<div>
-		<h1 class="mb-5 text-center">Payments</h1>
-		<div class="mb-2 flex flex-col">
-			<span>Cash</span>
-			<span>Total: ₱10</span>
+<script lang="ts">
+	import PaymentInfo from '../elements/PaymentInfo.svelte';
+	import { PaymentType } from '../interfaces/Payment';
+	import type { Item } from '../interfaces/Item';
+	import type { Payment } from '../interfaces/Payment';
+
+	interface Props {
+		cart: Array<Item>
+	}
+
+	let { cart }: Props = $props()
+	let total = $derived(
+		cart.reduce((sum, item) => sum + item.count * item.price, 0)
+	);
+
+	let payments: Array<Payment> = $state([
+		{ type: PaymentType.CASH, amount: 10.0 },
+		{ type: PaymentType.CASH, amount: 10.0 },
+		{ type: PaymentType.CASH, amount: 10.0 },
+	])
+
+	let remaining = $derived(
+		total - (payments.reduce((sum, payment) => sum + payment.amount, 0))
+	)
+</script>
+
+<div class="bg-surface-950 text-surface-50 h-1/2">
+	<div class="flex flex-col justify-between bg-primary-950/10 p-4 h-full">
+		
+		<div class="flex flex-col flex-4 gap-4 min-h-0">
+			<h1 class="text-center text-3xl shrink-0">Payments</h1>
+			
+			<div class="flex flex-col gap-2 overflow-y-auto min-h-0 p-4 text-2xl">
+				{#each payments as payment}
+					<PaymentInfo payment={payment} />
+				{/each}
+			</div>
 		</div>
-		<div class="mb-2 flex flex-col">
-			<span>Cash</span>
-			<span>Total: ₱10</span>
+
+		<div class="flex flex-1 flex-col gap-2">
+			<div class="flex flex-row justify-center items-center text-center gap-4 text-lg">
+				<span>Total: ₱{total}</span>
+				{#if remaining != 0}
+					<div class="h-5 w-px bg-surface-50"></div>
+					<span class="
+						{remaining < 0 ? "text-warning-400" : "text-error-400"}
+					">{remaining < 0 ? "Overpaid" : "Unpaid"}: ₱{remaining < 0 ? -remaining : remaining}</span>
+				{/if}
+			</div>
+
+			<div class="flex flex-1 flex-row gap-1">
+				<button class="flex-1 cursor-pointer rounded-lg bg-primary-200/50 p-2 uppercase">
+					Add Payment
+				</button>
+				<button class="flex-1 cursor-pointer rounded-lg bg-primary-400/50 p-2 uppercase">
+					Place Order
+				</button>
+			</div>
+
 		</div>
-	</div>
-	<div class="mt-10 flex flex-col gap-1">
-		<span class="text-center">Total: ₱30</span>
-		<button class="cursor-pointer rounded-full bg-orange-300 px-3 py-2 uppercase"
-			>Choose Payment</button
-		>
-		<button class="cursor-pointer rounded-full bg-orange-400 px-3 py-2 uppercase">Order</button>
 	</div>
 </div>
