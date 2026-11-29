@@ -29,7 +29,7 @@
 				<CartItem
 					{item}
 					bind:quantity={item.quantity}
-					onremove={() => removeItem(item.id)}
+					onremove={() => removeItem(item.id ?? "")}
 				/>
 			{:else}
 				<p class="mt-10 text-center text-2xl text-surface-300">Your cart is empty.</p>
