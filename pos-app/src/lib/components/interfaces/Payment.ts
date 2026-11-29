@@ -3,6 +3,7 @@ enum PaymentType {
 }
 
 interface Payment {
+    id: string,
     type: PaymentType,
     amount: number
 }

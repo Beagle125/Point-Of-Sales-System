@@ -3,6 +3,7 @@
 	import { PaymentType } from '../interfaces/Payment';
 	import type { Item } from '../interfaces/Item';
 	import type { Payment } from '../interfaces/Payment';
+	import AddPayment from '../elements/AddPayment.svelte';
 
 	interface Props {
 		cart: Array<Item>
@@ -13,15 +14,28 @@
 		cart.reduce((sum, item) => sum + item.count * item.price, 0)
 	);
 
-	let payments: Array<Payment> = $state([
-		{ type: PaymentType.CASH, amount: 10.0 },
-		{ type: PaymentType.CASH, amount: 10.0 },
-		{ type: PaymentType.CASH, amount: 10.0 },
-	])
+	let payments: Array<Payment> = $state([])
 
 	let remaining = $derived(
 		total - (payments.reduce((sum, payment) => sum + payment.amount, 0))
 	)
+
+	function addPayment(payment: Payment) {
+		const id = crypto.randomUUID()
+		const actual: Payment = {
+			id: id.toString(),
+			type: payment.type,
+			amount: payment.amount,
+		}
+		payments.push(actual)
+	}
+
+	function onremove(payment: Payment) {
+		const index = payments.findIndex((item) => item.id === payment.id);
+		if (index !== -1) {
+			payments.splice(index, 1);
+		}
+	}
 </script>
 
 <div class="bg-surface-950 text-surface-50 h-1/2">
@@ -32,7 +46,7 @@
 			
 			<div class="flex flex-col gap-2 overflow-y-auto min-h-0 p-4 text-2xl">
 				{#each payments as payment}
-					<PaymentInfo payment={payment} />
+					<PaymentInfo payment={payment} onremove={onremove}/>
 				{/each}
 			</div>
 		</div>
@@ -49,14 +63,11 @@
 			</div>
 
 			<div class="flex flex-1 flex-row gap-1">
-				<button class="flex-1 cursor-pointer rounded-lg bg-primary-200/50 p-2 uppercase">
-					Add Payment
-				</button>
+				<AddPayment addPayment={addPayment} />
 				<button class="flex-1 cursor-pointer rounded-lg bg-primary-400/50 p-2 uppercase">
 					Place Order
 				</button>
 			</div>
-
 		</div>
 	</div>
 </div>
