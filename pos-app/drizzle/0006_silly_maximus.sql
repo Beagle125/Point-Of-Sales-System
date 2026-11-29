@@ -1,0 +1,3 @@
+CREATE ALGORITHM = undefined
+SQL SECURITY definer
+VIEW `product_revenue` AS (select `product_orders`.`product_id`, `products`.`name`, `product_orders`.`quantity` * `product_orders`.`unit_price` as `revenue`, `orders`.`order_date` from `product_orders` inner join `products` on `product_orders`.`product_id` = `products`.`product_id` inner join `orders` on `product_orders`.`order_id` = `orders`.`order_id`);

@@ -46,7 +46,8 @@
 	},
 	"imports": {
 		"#lib": "./src/lib/index.js",
-		"#lib/*": "./src/lib/*"
+		"#lib/*": "./src/lib/*",
+		"#src/*": "./src/*"
 	},
 	"dependencies": {
 		"@fontsource/fira-sans": "^5.3.0",
