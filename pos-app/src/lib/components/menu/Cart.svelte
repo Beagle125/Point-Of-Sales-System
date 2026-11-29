@@ -41,7 +41,7 @@
 		{#if cart.length > 0}
 			<button
 				onclick={clearCart}
-				class="cursor-pointer rounded-full bg-red-500 px-3 py-2 text-white hover:bg-red-600"
+				class="cursor-pointer btn preset-filled-error-950-50 p-2 text-lg"
 			>
 				Clear products
 			</button>

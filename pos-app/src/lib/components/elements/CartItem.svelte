@@ -18,7 +18,7 @@
 			<span class="text-4xl/tight">{count}</span>
 			<span class="-translate-2 l-2 text-base/tight">₱{count * item.price}</span>
 		</div>
-		<button onclick={onremove} class="h-6 cursor-pointer hover:text-error-500">
+		<button onclick={onremove} class="p-2 cursor-pointer btn hover:bg-surface-950/20 hover:text-error-500">
 			<CircleX class="w-full h-full"/>
 		</button>
 	</div>
