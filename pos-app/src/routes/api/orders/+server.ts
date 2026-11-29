@@ -1,3 +1,4 @@
+import { PaymentValidity, type PaymentType } from '#lib/components/interfaces/Payment.ts';
 import { db } from '#lib/server/db/index.ts';
 import { orders, product_orders, products, payments } from '#lib/server/db/schema.ts';
 
@@ -16,17 +17,11 @@ export const POST: RequestHandler = async ({ request }) => {
 		quantity: number;
 	}
 
-	enum TransactionType {
-		EWALLET = 'e-wallet',
-		CASH = 'cash',
-		CARD = 'card'
-	}
-
 	interface MyData {
 		location_id: number;
 		product_arr: ProductRecord[];
 		payment_amount?: string;
-		transaction_type?: TransactionType;
+		transaction_type?: PaymentType;
 	}
 
 	const schema: JSONSchemaType<MyData> = {
@@ -65,7 +60,7 @@ export const POST: RequestHandler = async ({ request }) => {
 	// create the new order
 	const [created] = await db
 		.insert(orders)
-		.values({ location_id: body.location_id, order_date: sql`now()`, order_validity: 'valid' })
+		.values({ location_id: body.location_id, order_date: sql`now()`, order_validity: PaymentValidity.Valid })
 		.$returningId();
 
 	// update junction table
@@ -107,7 +102,7 @@ export const POST: RequestHandler = async ({ request }) => {
 			order_id: created.order_id,
 			amount: body.payment_amount,
 			transaction_type: body.transaction_type,
-			payment_validity: 'valid'
+			payment_validity: PaymentValidity.Valid
 		});
 	}
 

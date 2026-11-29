@@ -3,11 +3,8 @@
 	import ProductSelect from "../elements/ProductSelect.svelte";
 
 	let products: Array<Item> = $state([
-		{ id: '1', name: 'Iced Americano', price: 120, count: 2 },
-		{ id: '2', name: 'Ensaymada', price: 85, count: 1 },
-		{ id: '1', name: 'Iced Americano', price: 120, count: 2 },
-		{ id: '2', name: 'Ensaymada', price: 85, count: 1 },
-		{ id: '1', name: 'Iced Americano', price: 120, count: 2 },
+		{ dbId: "123", name: 'Iced Americano', price: 120 },
+		{ dbId: "124", name: 'Ensaymada', price: 85 },
 	])
 
 	interface Props {
@@ -19,10 +16,11 @@
 	function addToCart(item: Item) {
 		const id = crypto.randomUUID();
 		const actual: Item = {
+			dbId: item.dbId,
 			id: id.toString(),
 			name: item.name,
 			price: item.price,
-			count: 1
+			quantity: 1
 		} 
 		cart.push(actual)
 	}

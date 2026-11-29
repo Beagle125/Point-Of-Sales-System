@@ -1,8 +1,7 @@
 <script lang="ts">
 	import PaymentInfo from '../elements/PaymentInfo.svelte';
-	import { PaymentType } from '../interfaces/Payment';
 	import type { Item } from '../interfaces/Item';
-	import type { Payment } from '../interfaces/Payment';
+	import { PaymentValidity, type Payment } from '../interfaces/Payment';
 	import AddPayment from '../elements/AddPayment.svelte';
 
 	interface Props {
@@ -11,7 +10,7 @@
 
 	let { cart }: Props = $props()
 	let total = $derived(
-		cart.reduce((sum, item) => sum + item.count * item.price, 0)
+		cart.reduce((sum, item) => sum + (item.quantity ?? 1) * item.price, 0)
 	);
 
 	let payments: Array<Payment> = $state([])
@@ -26,6 +25,7 @@
 			id: id.toString(),
 			type: payment.type,
 			amount: payment.amount,
+			validity: PaymentValidity.Valid,
 		}
 		payments.push(actual)
 	}

@@ -3,10 +3,10 @@
 	import type { Item } from '../interfaces/Item';
 
 	interface Props {
-		cart: Array<Item>
+		cart: Array<Item>;
 	}
 
-	let { cart = $bindable([]) }: Props = $props()
+	let { cart = $bindable([]) }: Props = $props();
 
 	function removeItem(id: string) {
 		const index = cart.findIndex((item) => item.id === id);
@@ -25,11 +25,11 @@
 
 	<div class="flex-11 min-h-0 overflow-y-scroll scrollbar-gutter-both">
 		<div class="flex flex-col gap-4 p-4">
-			{#each cart as item, i (item.id)}
-				<CartItem 
-					{item} 
-					bind:count={cart[i].count} 
-					onremove={() => removeItem(item.id)} 
+			{#each cart as item (item.id)}
+				<CartItem
+					{item}
+					bind:quantity={item.quantity}
+					onremove={() => removeItem(item.id)}
 				/>
 			{:else}
 				<p class="mt-10 text-center text-2xl text-surface-300">Your cart is empty.</p>

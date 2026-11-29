@@ -1,3 +1,4 @@
+import { PaymentValidity, PaymentType } from '#lib/components/interfaces/Payment.ts';
 import { db } from '#lib/server/db/index.ts';
 import { payments, orders } from '#lib/server/db/schema.ts';
 
@@ -11,16 +12,10 @@ export const POST: RequestHandler = async ({ request }) => {
 	let body: unknown;
 	const ajv = new Ajv();
 
-	enum TransactionType {
-		EWALLET = 'e-wallet',
-		CASH = 'cash',
-		CARD = 'card'
-	}
-
 	interface MyData {
 		order_id: number;
 		amount: string;
-		transaction_type: TransactionType;
+		transaction_type: PaymentType;
 	}
 
 	const schema: JSONSchemaType<MyData> = {
@@ -28,7 +23,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		properties: {
 			order_id: { type: 'number' },
 			amount: { type: 'string', pattern: '^-?\\d+(\\.\\d+)?$' },
-			transaction_type: { type: 'string', enum: Object.values(TransactionType) }
+			transaction_type: { type: 'string', enum: Object.values(PaymentType) }
 		},
 		required: ['order_id', 'amount', 'transaction_type'],
 		additionalProperties: false
@@ -57,7 +52,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		order_id: body.order_id,
 		amount: body.amount,
 		transaction_type: body.transaction_type,
-		payment_validity: 'valid'
+		payment_validity: PaymentValidity.Valid
 	});
 	return json({ success: true }, { status: 201 });
 };
@@ -67,14 +62,8 @@ export const QUERY: RequestHandler = async ({ url, request }) => {
 		let body: unknown;
 		const ajv = new Ajv();
 
-		enum TransactionType {
-			EWALLET = 'e-wallet',
-			CASH = 'cash',
-			CARD = 'card',
-			NONE = 'none'
-		}
 		interface MyData {
-			transaction_type: TransactionType;
+			transaction_type: PaymentType;
 		}
 
 		const schema: JSONSchemaType<MyData> = {
@@ -102,11 +91,11 @@ export const QUERY: RequestHandler = async ({ url, request }) => {
 				.where(
 					and(
 						eq(payments.transaction_type, body.transaction_type),
-						eq(payments.payment_validity, 'valid')
+						eq(payments.payment_validity, PaymentValidity.Valid)
 					)
 				);
 		} else {
-			result = await db.select().from(payments).where(eq(payments.payment_validity, 'valid'));
+			result = await db.select().from(payments).where(eq(payments.payment_validity, PaymentValidity.Valid));
 		}
 
 		return json({ status: 'success', data: result });

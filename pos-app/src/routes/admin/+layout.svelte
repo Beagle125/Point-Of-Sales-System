@@ -5,40 +5,40 @@
 </script>
 
 <div class="grid h-[calc(100vh-4rem)] grid-cols-[20vw_1fr_20vw]">
-	<aside class="bg-gray-900 p-5">
+	<aside class="bg-surface-900 p-4">
 		<ul class="flex flex-col gap-1">
 			<li>
 				<a
 					href="/admin/orders"
-					class="block flex min-h-25 cursor-pointer items-center justify-center rounded-sm bg-orange-100"
+					class="flex p-6 text-xl text-bold cursor-pointer items-center justify-center rounded-sm btn preset-filled-primary-700-300"
 					>Orders</a
 				>
 			</li>
 			<li>
 				<a
 					href="/admin/products"
-					class="block flex min-h-25 cursor-pointer items-center justify-center rounded-sm bg-orange-100"
+					class="flex p-6 text-xl text-bold cursor-pointer items-center justify-center rounded-sm btn preset-filled-primary-700-300"
 					>Products</a
 				>
 			</li>
 			<li>
 				<a
 					href="/admin/ingredients"
-					class="block flex min-h-25 cursor-pointer items-center justify-center rounded-sm bg-orange-100"
+					class="flex p-6 text-xl text-bold cursor-pointer items-center justify-center rounded-sm btn preset-filled-primary-700-300"
 					>Ingredients</a
 				>
 			</li>
 			<li>
 				<a
 					href="/admin/locations"
-					class="block flex min-h-25 cursor-pointer items-center justify-center rounded-sm bg-orange-100"
+					class="flex p-6 text-xl text-bold cursor-pointer items-center justify-center rounded-sm btn preset-filled-primary-700-300"
 					>Locations</a
 				>
 			</li>
 			<li>
 				<a
 					href="/admin/payments"
-					class="block flex min-h-25 cursor-pointer items-center justify-center rounded-sm bg-orange-100"
+					class="flex p-6 text-xl text-bold cursor-pointer items-center justify-center rounded-sm btn preset-filled-primary-700-300"
 					>Payments</a
 				>
 			</li>
@@ -48,32 +48,6 @@
 		{@render children()}
 	</main>
 	<aside class="m-1 flex flex-col gap-1">
-		<div
-			class="flex h-25 items-center justify-center rounded-sm bg-yellow-950 text-white uppercase"
-		>
-			Cedric Sellers
-		</div>
-
-		<div
-			class="flex h-25 items-center justify-center rounded-sm bg-yellow-950 text-white uppercase"
-		>
-			Cedric Sellers
-		</div>
-		<div
-			class="flex h-25 items-center justify-center rounded-sm bg-yellow-950 text-white uppercase"
-		>
-			Cedric Sellers
-		</div>
-		<div
-			class="flex h-25 items-center justify-center rounded-sm bg-yellow-950 text-white uppercase"
-		>
-			Cedric Sellers
-		</div>
-		<div
-			class="flex h-25 items-center justify-center rounded-sm bg-yellow-950 text-white uppercase"
-		>
-			Cedric Sellers
-		</div>
 		<div
 			class="flex h-25 items-center justify-center rounded-sm bg-yellow-950 text-white uppercase"
 		>

@@ -1,8 +1,9 @@
 interface Item {
-    id: string; // Added an id for reliable keying/deletion
+    dbId: string;
+    id?: string;
     name: string;
     price: number;
-    count: number;
+    quantity?: number;
 }
 
 export type { 
