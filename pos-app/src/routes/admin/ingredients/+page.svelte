@@ -3,6 +3,7 @@
 	import { onMount } from 'svelte';
 	import Overlay from '../../../lib/components/elements/Overlay.svelte';
 	import Filter from '../../../lib/components/elements/Filter.svelte';
+	import GreenPlusButton from '#lib/components/elements/GreenPlusButton.svelte';
 
 	interface Product {
 		product_id: number;
@@ -98,12 +99,7 @@
 <section class="m-3 h-[calc(100vh-6rem)] overflow-auto">
 	<div class="min-h-30 rounded-sm bg-gray-400"></div>
 	<div class="mt-5 flex items-center gap-1">
-		<a href="/admin/ingredients/new">
-			<button
-				class="flex cursor-pointer items-center rounded-full bg-green-600 p-2 px-4 text-white uppercase outline-none"
-				><Plus class="-translate-x-1" /> Create Ingredient</button
-			>
-		</a>
+		<GreenPlusButton location="/admin/ingredients/new">Create Ingredient</GreenPlusButton>
 		<Filter {isFilterClosed} onFilter={() => (isFilterClosed = isFilterClosed ? false : true)}>
 			{#each product_list as product}
 				<div>
