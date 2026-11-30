@@ -93,7 +93,8 @@ export const QUERY: RequestHandler = async ({ url, request }) => {
 
 		const validate = ajv.compile(schema);
 		let result;
-		body = await request.json();
+		const rawBody = await request.text();
+		body = rawBody ? JSON.parse(rawBody) : {};
 
 		// ajv validation
 		if (!validate(body)) {
@@ -118,6 +119,7 @@ export const QUERY: RequestHandler = async ({ url, request }) => {
 
 		return json({ status: 'success', data: result });
 	} catch (error) {
+		console.log(error)
 		return json({ status: 'error', message: 'failed to get the products' }, { status: 500 });
 	}
 };

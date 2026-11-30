@@ -2,16 +2,17 @@
 	import { CircleX } from 'lucide-svelte';
 	import { Dialog, Portal } from '@skeletonlabs/skeleton-svelte';
 	import type { Payment } from '../interfaces/Payment';
-	import { PaymentType } from '../interfaces/Payment';
+	import { PaymentType, PaymentValidity } from '../interfaces/Payment';
 
 	const animation =
 		'transition transition-discrete opacity-0 translate-y-[100px] starting:data-[state=open]:opacity-0 starting:data-[state=open]:translate-y-[100px] data-[state=open]:opacity-100 data-[state=open]:translate-y-0';
 
 	interface Props {
 		addPayment: (payment: Payment) => void;
+		disabled: boolean;
 	}
 
-	let { addPayment }: Props = $props();
+	let { addPayment, disabled }: Props = $props();
 
 	let open = $state(false);
 	let paymentType = $state<PaymentType | null>(null);
@@ -59,7 +60,8 @@
 		addPayment({
 			id: crypto.randomUUID(),
 			type: paymentType,
-			amount: numericAmount
+			amount: numericAmount,
+			validity: PaymentValidity.Valid
 		});
 
 		paymentType = null;
@@ -69,7 +71,7 @@
 </script>
 
 <Dialog {open} onOpenChange={(e) => (open = e.open)}>
-	<Dialog.Trigger class="flex-1 cursor-pointer rounded-lg bg-primary-200/50 p-2 uppercase">
+	<Dialog.Trigger disabled={disabled} class="flex-1 {disabled ? "" : "cursor-pointer"} rounded-lg bg-primary-200/50 p-2 uppercase">
 		Add Payment
 	</Dialog.Trigger>
 	<Portal>
