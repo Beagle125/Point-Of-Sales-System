@@ -4,7 +4,7 @@
 	import ProductSelection from '../lib/components/menu/ProductSelection.svelte';
 	import type { Item } from '#lib/components/interfaces/Item.ts';
 	import type { Payment, PaymentType } from '#lib/components/interfaces/Payment.ts';
-	import { currentLocationId } from '#lib/server/location.svelte.ts';
+	import { currentLocationId } from '#lib/client/location.svelte.ts';
 
 	interface ProductRecord {
 		product_id: number;
