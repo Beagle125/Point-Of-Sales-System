@@ -147,7 +147,7 @@
 				</div>
 			</div>
 			<div class="flex flex-col">
-				<label for="name" class="translate-y-0.5 text-sm">Name</label>
+				<label for="name" class="translate-y-0.5 text-sm">Street</label>
 				<div class="flex items-center gap-2">
 					<input
 						type="text"
@@ -159,7 +159,7 @@
 				</div>
 			</div>
 			<div class="flex flex-col">
-				<label for="name" class="translate-y-0.5 text-sm">Name</label>
+				<label for="name" class="translate-y-0.5 text-sm">City</label>
 				<div class="flex items-center gap-2">
 					<input
 						type="text"
@@ -171,12 +171,12 @@
 				</div>
 			</div>
 			<div class="flex flex-col">
-				<label for="name" class="translate-y-0.5 text-sm">Name</label>
+				<label for="name" class="translate-y-0.5 text-sm">Location status</label>
 				<div class="flex items-center gap-2">
 					<select
 						name="switch"
 						id="switch"
-						class="outline-none0 w-[20vw] rounded-sm bg-gray-200 px-2 py-1"
+						class="w-[20vw] rounded-sm bg-gray-200 px-2 py-1 outline-none"
 					>
 						<option value="awdawd">awad</option>
 					</select>

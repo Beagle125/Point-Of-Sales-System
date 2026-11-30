@@ -1,5 +1,5 @@
 <script>
-	import { Funnel, Plus, Trash } from 'lucide-svelte';
+	import { Plus, Trash } from 'lucide-svelte';
 
 	let isModalClosed = $state(true);
 </script>
@@ -35,9 +35,11 @@
 		>
 	</div>
 	<div class="mt-5 flex flex-col gap-1">
-		<div class="flex items-center justify-between rounded-full bg-gray-200 px-5 uppercase">
-			<a href="/admin/locations/1" class="block w-full">Location 1</a>
-			<Trash size={55} class="cursor-pointer px-4" onclick={() => (isModalClosed = false)} />
+		<div class="flex items-center justify-between rounded-full bg-gray-200 uppercase">
+			<a href="/admin/locations/1" class="block w-full px-5 py-3">Location 1</a>
+			<button class="cursor-pointer px-5 py-3" onclick={() => (isModalClosed = false)}>
+				<Trash size={20} />
+			</button>
 		</div>
 	</div>
 </section>

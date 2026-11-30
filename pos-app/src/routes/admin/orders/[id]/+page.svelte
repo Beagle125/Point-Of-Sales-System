@@ -225,7 +225,7 @@
 					<select
 						name="switch"
 						id="switch"
-						class="outline-none0 w-[20vw] rounded-sm bg-gray-200 px-2 py-1"
+						class="w-[20vw] rounded-sm bg-gray-200 px-2 py-1 outline-none"
 					>
 						<option value="awdawd">E-wallet</option>
 						<option value="awdawd">Cash</option>
@@ -240,7 +240,7 @@
 					<select
 						name="switch"
 						id="switch"
-						class="outline-none0 w-[20vw] rounded-sm bg-gray-200 px-2 py-1"
+						class="w-[20vw] rounded-sm bg-gray-200 px-2 py-1 outline-none"
 					>
 						<option value="awdawd">Valid</option>
 						<option value="awdawd">Void</option>
