@@ -191,8 +191,8 @@ export const unpaid_orders = mysqlView('unpaid_orders').as((qb) => {
 export const transactions_summary = mysqlView('transactions_summary').as((qb) =>
     qb
         .select({
-            amount: payments.amount,
             transaction_type: payments.transaction_type,
+            amount: payments.amount,
             order_date: orders.order_date
         })
         .from(payments)

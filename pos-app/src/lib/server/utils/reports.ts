@@ -1,4 +1,4 @@
-import { location_revenue, product_revenue, qty_per_product } from '#lib/server/db/schema.ts';
+import { location_revenue, product_revenue, qty_per_product, transactions_summary, unpaid_orders } from '#lib/server/db/schema.ts';
 import { db } from '#lib/server/db/index.ts';
 import { sum, and, gte, lt } from 'drizzle-orm';
 
@@ -46,6 +46,34 @@ export const reports = {
                 lt(location_revenue.order_date, nextMonth)
             ))
             .groupBy(location_revenue.location_id);
+    },
+    'unpaid_orders': async (thisMonth, nextMonth) => {
+        return db
+            .select({
+                order_id: unpaid_orders.order_id,
+                order_date: unpaid_orders.order_date,
+                location: unpaid_orders.location,
+                product_names: unpaid_orders.product_names,
+                remaining_amount_due: unpaid_orders.remaining_amount_due
+            })
+            .from(unpaid_orders)
+            .where(and(
+                gte(unpaid_orders.order_date, thisMonth),
+                lt(unpaid_orders.order_date, nextMonth)
+            ))
+    },
+    'transactions_summary': async (thisMonth, nextMonth) => {
+        return db
+            .select({
+                transaction_type: transactions_summary.transaction_type,
+                amount: sum(transactions_summary.amount),
+            })
+            .from(transactions_summary)
+            .where(and(
+                gte(transactions_summary.order_date, thisMonth),
+                lt(transactions_summary.order_date, nextMonth)
+            ))
+            .groupBy(transactions_summary.transaction_type)
     }
 } satisfies Record<string, ReportGen>;
 
