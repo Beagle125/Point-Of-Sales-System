@@ -12,6 +12,16 @@ services:
     depends_on:
       pos-db:
         condition: service_healthy
+    develop:
+      watch:
+        - action: rebuild
+          path: ./pos-app/src
+        - action: rebuild
+          path: ./pos-app/drizzle
+        - action: rebuild
+          path: ./pos-app/package.json
+        - action: rebuild
+          path: ./pos-app/package-lock.json
     restart: unless-stopped
 
   pos-db:
