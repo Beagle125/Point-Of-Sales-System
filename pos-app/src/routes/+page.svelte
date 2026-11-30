@@ -18,9 +18,8 @@
 		transaction_type?: PaymentType;
 	}
 
-
 	let cart: Array<Item> = $state([]);
-	let payments: Array<Payment> = $state([])
+	let payments: Array<Payment> = $state([]);
 
 	async function newOrder() {
 		const payload: MyData = {
@@ -63,10 +62,10 @@
 </script>
 
 <main class="grid h-[calc(100vh-4rem)] grid-cols-[30vw_1fr]">
-	<div class="flex flex-col min-h-0">
-		<Cart bind:cart/>
-		<Payments cart={cart} newOrder={newOrder} bind:payments/>
+	<div class="flex min-h-0 flex-col">
+		<Cart bind:cart />
+		<Payments {cart} {newOrder} bind:payments />
 	</div>
 
-	<ProductSelection cart={cart}/>
+	<ProductSelection {cart} />
 </main>

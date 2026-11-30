@@ -1,6 +1,6 @@
 <script lang="ts">
 	interface Props {
-		isModalClosed: Boolean;
+		isModalClosed: boolean;
 		onRemove: () => void;
 		onCancel: () => void;
 	}

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import DeleteButton from '#lib/components/elements/DeleteButton.svelte';
+	import SaveButton from '#lib/components/elements/SaveButton.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { ChevronRight, MoveLeft } from 'lucide-svelte';
@@ -159,14 +161,7 @@
 		</div>
 	</div>
 	<div>
-		<button
-			class="cursor-pointer items-center rounded-full bg-red-500 px-3 py-2 text-white uppercase outline-none"
-			onclick={deleteIngredient}>Delete</button
-		>
-		<button
-			type="submit"
-			class="cursor-pointer items-center rounded-full bg-orange-200 px-3 py-2 uppercase outline-none"
-			disabled={isSaving}>{isSaving ? 'Saving...' : 'Save'}</button
-		>
+		<DeleteButton ondelete={deleteIngredient} />
+		<SaveButton {isSaving} />
 	</div>
 </form>

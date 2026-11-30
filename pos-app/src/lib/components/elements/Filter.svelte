@@ -4,7 +4,7 @@
 
 	interface Props {
 		children?: Snippet;
-		isFilterClosed: Boolean;
+		isFilterClosed: boolean;
 		onFilter: () => void;
 	}
 
