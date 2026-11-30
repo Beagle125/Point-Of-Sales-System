@@ -6,7 +6,6 @@
 
 <script lang="ts">
 	import { ChevronRight, MoveLeft, Pencil } from 'lucide-svelte';
-
 	import { onMount } from 'svelte';
 
 	interface Product {
@@ -221,19 +220,22 @@
 				</div>
 			</div>
 			<div class="flex flex-col">
-				<label for="name" class="translate-y-0.5 text-sm">Transaction Type</label>
+				<label for="name" class="translate-y-0.5 text-sm">Transaction type</label>
 				<div class="flex items-center gap-2">
-					<input
-						type="text"
-						class="w-[20vw] rounded-sm bg-gray-200 px-2 py-1 outline-none"
-						name="name"
-						required
-					/>
+					<select
+						name="switch"
+						id="switch"
+						class="outline-none0 w-[20vw] rounded-sm bg-gray-200 px-2 py-1"
+					>
+						<option value="awdawd">E-wallet</option>
+						<option value="awdawd">Cash</option>
+						<option value="awdawd">Card</option>
+					</select>
 					<Pencil size={20} class="cursor-pointer" />
 				</div>
 			</div>
 			<div class="flex flex-col">
-				<label for="name" class="translate-y-0.5 text-sm">Payment Validity</label>
+				<label for="name" class="translate-y-0.5 text-sm">Payment validity</label>
 				<div class="flex items-center gap-2">
 					<select
 						name="switch"
