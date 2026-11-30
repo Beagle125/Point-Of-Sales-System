@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Filter from '#lib/components/elements/Filter.svelte';
 	import Overlay from '#lib/components/elements/Overlay.svelte';
 	import { Funnel, Plus, Trash } from 'lucide-svelte';
 	import { onMount } from 'svelte';
@@ -66,24 +67,14 @@
 		<button class="flex items-center rounded-full bg-green-600 p-2 px-4 text-white uppercase"
 			><Plus class="-translate-x-1" /> Create Ingredient</button
 		>
-		<div class="relative">
-			<Funnel
-				class="flex cursor-pointer items-center justify-center rounded-full bg-orange-200 p-2	"
-				size={40}
-				onclick={() => (isFilterClosed = false)}
-			/>
-			<div
-				class:hidden={isFilterClosed}
-				class="absolute top-[110%] hidden w-50 rounded-sm bg-white p-3 shadow-md"
-			>
-				{#each product_list as product}
-					<div>
-						<input type="checkbox" bind:group={selectedProducts} value={product.product_id} />
-						{product.name}
-					</div>
-				{/each}
-			</div>
-		</div>
+		<Filter {isFilterClosed} onFilter={() => (isFilterClosed = isFilterClosed ? false : true)}>
+			{#each product_list as product}
+				<div>
+					<input type="checkbox" bind:group={selectedProducts} value={product.product_id} />
+					{product.name}
+				</div>
+			{/each}
+		</Filter>
 	</div>
 	<div class="mt-5 flex flex-col gap-1">
 		<p>{ingredient_list.length}</p>
