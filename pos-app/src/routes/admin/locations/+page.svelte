@@ -17,7 +17,8 @@
 	async function getLocations() {
 		const response = await fetch('/api/locations', {
 			method: 'QUERY',
-			headers: { 'Content-Type': 'application/json' }
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ cities: [] })
 		});
 
 		const result = await response.json();
@@ -81,7 +82,7 @@
 		{#if location_list.length > 0}
 			{#each location_list as location}
 				<div class="flex items-center justify-between rounded-full bg-gray-200 uppercase">
-					<a href="/admin/locations/1" class="block w-full px-5 py-3">Location 1</a>
+					<a href="/admin/locations/1" class="block w-full px-5 py-3">{location.name}</a>
 					<button class="cursor-pointer px-5 py-3" onclick={() => openModal(location.location_id)}>
 						<Trash size={20} />
 					</button>

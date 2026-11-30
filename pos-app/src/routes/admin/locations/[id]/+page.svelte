@@ -21,33 +21,6 @@
 		city_list = obj_arr.map((object: CityObj) => object.city);
 	});
 
-	async function createLocation(event: SubmitEvent) {
-		event.preventDefault();
-
-		const form = event.currentTarget as HTMLFormElement;
-		const data = new FormData(form);
-
-		const response = await fetch('/api/locations', {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({
-				name: data.get('name'),
-				city: data.get('city'),
-				street: data.get('street')
-			})
-		});
-
-		const result = await response.json();
-		console.log(result);
-
-		if (!response.ok) {
-			// Show bad stuff here...
-			return;
-		}
-
-		form.reset();
-	}
-
 	async function updateLocation(event: SubmitEvent) {
 		event.preventDefault();
 
