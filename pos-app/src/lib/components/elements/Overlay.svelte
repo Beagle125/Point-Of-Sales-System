@@ -2,9 +2,10 @@
 	interface Props {
 		isModalClosed: Boolean;
 		onRemove: () => void;
+		onCancel: () => void;
 	}
 
-	let { isModalClosed, onRemove }: Props = $props();
+	let { isModalClosed, onRemove, onCancel }: Props = $props();
 </script>
 
 <div
@@ -18,7 +19,7 @@
 	<div class="z-1001 grid h-100 w-[50vw] grid-rows-[1fr_auto] rounded-md bg-white">
 		<span class="place-self-center text-2xl">Are you sure you want to delete this?</span>
 		<div class="grid grid-cols-2">
-			<button class="cursor-pointer bg-red-500 p-4 text-white uppercase" onclick={onRemove}
+			<button class="cursor-pointer bg-red-500 p-4 text-white uppercase" onclick={onCancel}
 				>No</button
 			>
 			<button class="cursor-pointer bg-yellow-950 p-4 text-white uppercase" onclick={onRemove}

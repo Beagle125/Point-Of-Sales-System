@@ -17,9 +17,10 @@
 	let isFilterClosed = $state(true);
 	let isModalClosed = $state(true);
 
-	let ingredient_list: Ingredient[] = $state([]);
-	let product_list: Product[] = $state([]);
-	let selectedProducts: number[] = $state([]);
+	let ingredient_list = $state<Ingredient[]>([]);
+	let product_list = $state<Product[]>([]);
+	let selectedProducts = $state<number[]>([]);
+	let selectedIngredient = $state<number | null>(null);
 
 	onMount(async () => {
 		let response = await fetch('/api/products', {
@@ -31,10 +32,6 @@
 		});
 		product_list = (await response.json()).data;
 	});
-
-	let onRemove = () => {
-		isModalClosed = false;
-	};
 
 	async function getIngredient(products: number[]) {
 		const response = await fetch('/api/ingredients', {
@@ -54,12 +51,49 @@
 		ingredient_list = result.data.map((item: any) => item.ingredients ?? item);
 	}
 
+	async function deleteIngredient(ingredientId: number) {
+		const response = await fetch(`/api/ingredients/${ingredientId}`, {
+			method: 'DELETE'
+		});
+
+		const result = await response.json();
+		console.log(result);
+
+		if (!response.ok) {
+			// Show bad stuff here...
+			console.error(result);
+			return;
+		}
+
+		ingredient_list = ingredient_list.filter(
+			(ingredient) => ingredient.ingredient_id !== ingredientId
+		);
+	}
+
+	function openModal(ingredientId: number) {
+		selectedIngredient = ingredientId;
+		isModalClosed = false;
+	}
+
+	function closeModal() {
+		isModalClosed = true;
+		selectedIngredient = null;
+	}
+
+	async function confirmDelete() {
+		if (selectedIngredient == null) return;
+
+		await deleteIngredient(selectedIngredient);
+
+		closeModal();
+	}
+
 	$effect(() => {
 		getIngredient(selectedProducts);
 	});
 </script>
 
-<Overlay {isModalClosed} {onRemove} />
+<Overlay {isModalClosed} onCancel={closeModal} onRemove={confirmDelete} />
 
 <section class="m-3 h-[calc(100vh-6rem)] overflow-auto">
 	<div class="min-h-30 rounded-sm bg-gray-400"></div>
@@ -77,14 +111,16 @@
 		</Filter>
 	</div>
 	<div class="mt-5 flex flex-col gap-1">
-		<p>{ingredient_list.length}</p>
 		{#if ingredient_list.length > 0}
 			{#each ingredient_list as ingredient}
 				<div class="flex items-center justify-between rounded-full bg-gray-200 uppercase">
 					<a href={`/admin/ingredients/${ingredient.ingredient_id}`} class="block w-full px-5 py-3"
 						>{ingredient.name}</a
 					>
-					<button class="cursor-pointer px-5 py-3" onclick={onRemove}>
+					<button
+						class="cursor-pointer px-5 py-3"
+						onclick={() => openModal(ingredient.ingredient_id)}
+					>
 						<Trash size={20} />
 					</button>
 				</div>
