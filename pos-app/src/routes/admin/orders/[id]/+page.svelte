@@ -208,7 +208,7 @@
 		</div>
 		<form class="mt-5 flex flex-col gap-3">
 			<div class="flex flex-col">
-				<label for="name" class="translate-y-0.5 text-sm">Amount</label>
+				<label for="name" class="translate-y-0.5 text-sm">Location</label>
 				<div class="flex items-center gap-2">
 					<input
 						type="text"
@@ -220,31 +220,45 @@
 				</div>
 			</div>
 			<div class="flex flex-col">
-				<label for="name" class="translate-y-0.5 text-sm">Transaction type</label>
+				<label for="name" class="translate-y-0.5 text-sm">Order date</label>
 				<div class="flex items-center gap-2">
-					<select
-						name="switch"
-						id="switch"
-						class="w-[20vw] rounded-sm bg-gray-200 px-2 py-1 outline-none"
-					>
-						<option value="awdawd">E-wallet</option>
-						<option value="awdawd">Cash</option>
-						<option value="awdawd">Card</option>
-					</select>
+					<input type="date" class="w-[20vw] rounded-sm bg-gray-200 px-2 py-1 outline-none" />
 					<Pencil size={20} class="cursor-pointer" />
 				</div>
 			</div>
 			<div class="flex flex-col">
-				<label for="name" class="translate-y-0.5 text-sm">Payment validity</label>
+				<label for="name" class="translate-y-0.5 text-sm">Product</label>
 				<div class="flex items-center gap-2">
-					<select
-						name="switch"
-						id="switch"
+					<input
+						type="text"
 						class="w-[20vw] rounded-sm bg-gray-200 px-2 py-1 outline-none"
-					>
-						<option value="awdawd">Valid</option>
-						<option value="awdawd">Void</option>
-					</select>
+						name="name"
+						required
+					/>
+					<Pencil size={20} class="cursor-pointer" />
+				</div>
+			</div>
+			<div class="flex flex-col">
+				<label for="name" class="translate-y-0.5 text-sm">Quantity</label>
+				<div class="flex items-center gap-2">
+					<input
+						type="number"
+						class="w-[20vw] rounded-sm bg-gray-200 px-2 py-1 outline-none"
+						name="name"
+						required
+					/>
+					<Pencil size={20} class="cursor-pointer" />
+				</div>
+			</div>
+			<div class="flex flex-col">
+				<label for="name" class="translate-y-0.5 text-sm">Unit price</label>
+				<div class="flex items-center gap-2">
+					<input
+						type="number"
+						class="w-[20vw] rounded-sm bg-gray-200 px-2 py-1 outline-none"
+						name="name"
+						required
+					/>
 					<Pencil size={20} class="cursor-pointer" />
 				</div>
 			</div>
