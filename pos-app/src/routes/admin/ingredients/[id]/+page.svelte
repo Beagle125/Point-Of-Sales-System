@@ -3,7 +3,7 @@
 	import SaveButton from '#lib/components/elements/SaveButton.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { ChevronRight, MoveLeft } from 'lucide-svelte';
+	import { MoveLeft } from 'lucide-svelte';
 
 	interface Ingredient {
 		ingredient_id: number;
