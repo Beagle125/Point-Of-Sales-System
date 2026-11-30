@@ -166,6 +166,23 @@
 				</div>
 			</div>
 		</form>
+		<table class="mt-10 w-full max-w-[20vw]">
+			<thead>
+				<tr class="bg-blue-200">
+					<th>Ingredients</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr class="flex gap-2 bg-gray-100 p-2">
+					<td><input type="checkbox" /></td>
+					<td>Sugar</td>
+				</tr>
+				<tr class="flex gap-2 bg-gray-200 p-2">
+					<td><input type="checkbox" /></td>
+					<td>Cocoa powder</td>
+				</tr>
+			</tbody>
+		</table>
 	</div>
 	<div class="flex items-center justify-between">
 		<div>
