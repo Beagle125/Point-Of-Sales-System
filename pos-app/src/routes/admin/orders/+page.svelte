@@ -3,13 +3,9 @@
 	import { Funnel, Trash } from 'lucide-svelte';
 
 	let isModalClosed = $state(true);
-
-	let onRemove = () => {
-		isModalClosed = false;
-	};
 </script>
 
-<Overlay {isModalClosed} {onRemove} />
+<Overlay {isModalClosed} />
 
 <section class="m-3 h-[calc(100vh-6rem)] overflow-auto">
 	<div class="min-h-30 rounded-sm bg-gray-400"></div>

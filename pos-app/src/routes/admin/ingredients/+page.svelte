@@ -34,7 +34,7 @@
 		product_list = (await response.json()).data;
 	});
 
-	async function getIngredient(products: number[]) {
+	async function getIngredients(products: number[]) {
 		const response = await fetch('/api/ingredients', {
 			method: 'QUERY',
 			headers: { 'Content-Type': 'application/json' },
@@ -90,7 +90,7 @@
 	}
 
 	$effect(() => {
-		getIngredient(selectedProducts);
+		getIngredients(selectedProducts);
 	});
 </script>
 
