@@ -9,7 +9,7 @@ import {
 	varchar
 } from 'drizzle-orm/mysql-core';
 
-import { eq, sql } from 'drizzle-orm';
+import { eq, gt, sql } from 'drizzle-orm';
 
 // products Table
 export const products = mysqlTable('products', {
@@ -97,10 +97,104 @@ export const product_revenue = mysqlView('product_revenue').as((qb) =>
         .select({
             product_id: product_orders.product_id,
             product_name: products.name,
-            revenue: sql<number>`${product_orders.quantity} * ${product_orders.unit_price}`.as('revenue'),
+            revenue: sql<number>`${product_orders.quantity} * ${product_orders.unit_price}`
+                .mapWith(Number)
+                .as('revenue'),
             order_date: orders.order_date
         })
         .from(product_orders)
         .innerJoin(products, eq(product_orders.product_id, products.product_id))
         .innerJoin(orders, eq(product_orders.order_id, orders.order_id))
 );
+
+// qty_per_product report,
+export const qty_per_product = mysqlView('qty_per_product').as((qb) =>
+    qb
+        .select({
+            product_id: product_orders.product_id,
+            product_name: products.name,
+            quantity: product_orders.quantity,
+            order_date: orders.order_date
+        })
+        .from(product_orders)
+        .innerJoin(products, eq(product_orders.product_id, products.product_id))
+        .innerJoin(orders, eq(product_orders.order_id, orders.order_id))
+);
+
+// location_revenue report,
+export const location_revenue = mysqlView('location_revenue').as((qb) =>
+    qb
+        .select({
+            location_id: locations.location_id,
+            location_name: sql<string>`
+                CONCAT_WS(', ', ${locations.name}, ${locations.street}, ${locations.city})
+            `.as('location'),
+            revenue: sql<number>`${product_orders.quantity} * ${product_orders.unit_price}`.as('revenue'),
+            order_date: orders.order_date
+        })
+        .from(locations)
+        .innerJoin(orders, eq(locations.location_id, orders.location_id))
+        .innerJoin(product_orders, eq(product_orders.order_id, orders.order_id))
+);
+
+// unpaid_orders report.
+export const unpaid_orders = mysqlView('unpaid_orders').as((qb) => {
+    const order_items = qb
+        .select({
+            order_id: product_orders.order_id,
+            product_names: sql<string[]>`JSON_ARRAYAGG(${products.name})`
+                .mapWith((row) => (row === 'string') ? JSON.parse(row) : row ?? [])
+                .as('product_names'),
+            order_total: sql<number>`COALESCE(SUM(${product_orders.quantity} * ${product_orders.unit_price}), 0)`
+                .mapWith(Number)
+                .as('order_total')
+        })
+        .from(product_orders)
+        .innerJoin(products, eq(product_orders.product_id, products.product_id))
+        .groupBy(product_orders.order_id)
+        .as('order_items');
+
+    const valid_payments = qb
+        .select({
+            order_id: payments.order_id,
+            total_paid: sql<number>`COALESCE(SUM(${payments.amount}), 0)`
+                .mapWith(Number)
+                .as('total_paid')
+        })
+        .from(payments)
+        .where(eq(payments.payment_validity, 'valid'))
+        .groupBy(payments.order_id)
+        .as('valid_payments')
+
+    return qb
+        .select({
+            order_id: orders.order_id,
+            order_date: orders.order_date,
+            location: sql<string>`
+                CONCAT_WS(', ', ${locations.name}, ${locations.street}, ${locations.city})
+            `.as('location'),
+            product_names: order_items.product_names,
+            remaining_amount_due: sql<number>`
+                COALESCE(${order_items.order_total}, 0) - COALESCE(${valid_payments.total_paid}, 0)
+            `
+                .mapWith(Number)
+                .as('remaining_amount_due')
+        })
+        .from(orders)
+        .innerJoin(locations, eq(orders.location_id, locations.location_id))
+        .leftJoin(order_items, eq(orders.order_id, order_items.order_id))
+        .leftJoin(valid_payments, eq(orders.order_id, valid_payments.order_id))
+        .having(gt(sql.raw('remaining_amount_due'), 0))
+})
+
+// transactions_summary report.
+export const transactions_summary = mysqlView('transactions_summary').as((qb) =>
+    qb
+        .select({
+            amount: payments.amount,
+            transaction_type: payments.transaction_type,
+            order_date: orders.order_date
+        })
+        .from(payments)
+        .innerJoin(orders, eq(payments.order_id, orders.order_id))
+)
