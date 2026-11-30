@@ -158,37 +158,15 @@
 			</div>
 		</div>
 	</div>
-	<div class="flex items-center justify-between">
-		<div>
-			<button
-				class="cursor-pointer items-center rounded-full bg-red-500 px-3 py-2 text-white uppercase outline-none"
-				onclick={deleteIngredient}>Delete</button
-			>
-			<button
-				type="submit"
-				class="cursor-pointer items-center rounded-full bg-orange-200 px-3 py-2 uppercase outline-none"
-				disabled={isSaving}>{isSaving ? 'Saving...' : 'Save'}</button
-			>
-		</div>
+	<div>
 		<button
-			class="flex cursor-pointer items-center rounded-full bg-orange-200 px-3 py-2 uppercase outline-none"
-			>Next Ingredient <ChevronRight /></button
+			class="cursor-pointer items-center rounded-full bg-red-500 px-3 py-2 text-white uppercase outline-none"
+			onclick={deleteIngredient}>Delete</button
+		>
+		<button
+			type="submit"
+			class="cursor-pointer items-center rounded-full bg-orange-200 px-3 py-2 uppercase outline-none"
+			disabled={isSaving}>{isSaving ? 'Saving...' : 'Save'}</button
 		>
 	</div>
-</form>
-
-<form method="POST" onsubmit={createIngredient}>
-	<label>
-		Ingredient name
-		<input type="text" name="name" required />
-	</label>
-	<button type="submit">Create Ingredient</button>
-</form>
-
-<form method="POST" onsubmit={deleteIngredient}>
-	<label>
-		Ingredient ID
-		<input type="number" name="ingredient_id" />
-	</label>
-	<button type="submit">Delete Ingredient</button>
 </form>
