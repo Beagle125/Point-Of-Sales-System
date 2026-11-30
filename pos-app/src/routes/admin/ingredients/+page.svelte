@@ -1,12 +1,61 @@
-<script>
+<script lang="ts">
 	import Overlay from '#lib/components/elements/Overlay.svelte';
 	import { Funnel, Plus, Trash } from 'lucide-svelte';
+	import { onMount } from 'svelte';
 
+	interface Product {
+		product_id: number;
+		name: string;
+	}
+
+	interface Ingredient {
+		ingredient_id: number;
+		name: string;
+	}
+
+	let isFilterClosed = $state(true);
 	let isModalClosed = $state(true);
+
+	let ingredient_list: Ingredient[] = $state([]);
+	let product_list: Product[] = $state([]);
+	let selectedProducts: number[] = $state([]);
+
+	onMount(async () => {
+		let response = await fetch('/api/products', {
+			method: 'QUERY',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				ingredients: [].map(Number)
+			})
+		});
+		product_list = (await response.json()).data;
+	});
 
 	let onRemove = () => {
 		isModalClosed = false;
 	};
+
+	async function getIngredient(products: number[]) {
+		const response = await fetch('/api/ingredients', {
+			method: 'QUERY',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ products })
+		});
+
+		const result = await response.json();
+
+		if (!response.ok) {
+			// Show bad stuff here...
+			console.error(result);
+			return;
+		}
+
+		ingredient_list = result.data.map((item: any) => item.ingredients ?? item);
+	}
+
+	$effect(() => {
+		getIngredient(selectedProducts);
+	});
 </script>
 
 <Overlay {isModalClosed} {onRemove} />
@@ -17,14 +66,40 @@
 		<button class="flex items-center rounded-full bg-green-600 p-2 px-4 text-white uppercase"
 			><Plus class="-translate-x-1" /> Create Ingredient</button
 		>
-		<Funnel class="flex items-center justify-center rounded-full bg-orange-200 p-2" size={40} />
+		<div class="relative">
+			<Funnel
+				class="flex cursor-pointer items-center justify-center rounded-full bg-orange-200 p-2	"
+				size={40}
+				onclick={() => (isFilterClosed = false)}
+			/>
+			<div
+				class:hidden={isFilterClosed}
+				class="absolute top-[110%] hidden w-50 rounded-sm bg-white p-3 shadow-md"
+			>
+				{#each product_list as product}
+					<div>
+						<input type="checkbox" bind:group={selectedProducts} value={product.product_id} />
+						{product.name}
+					</div>
+				{/each}
+			</div>
+		</div>
 	</div>
 	<div class="mt-5 flex flex-col gap-1">
-		<div class="flex items-center justify-between rounded-full bg-gray-200 uppercase">
-			<a href="/admin/ingredients/1" class="block w-full px-5 py-3">Ingredient 1</a>
-			<button class="cursor-pointer px-5 py-3" onclick={onRemove}>
-				<Trash size={20} />
-			</button>
-		</div>
+		<p>{ingredient_list.length}</p>
+		{#if ingredient_list.length > 0}
+			{#each ingredient_list as ingredient}
+				<div class="flex items-center justify-between rounded-full bg-gray-200 uppercase">
+					<a href={`/admin/ingredients/${ingredient.ingredient_id}`} class="block w-full px-5 py-3"
+						>{ingredient.name}</a
+					>
+					<button class="cursor-pointer px-5 py-3" onclick={onRemove}>
+						<Trash size={20} />
+					</button>
+				</div>
+			{/each}
+		{:else}
+			<p class="text-gray-500">No ingredients found.</p>
+		{/if}
 	</div>
 </section>
