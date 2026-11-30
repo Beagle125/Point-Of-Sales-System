@@ -5,15 +5,16 @@
 	import AddPayment from '../elements/AddPayment.svelte';
 
 	interface Props {
-		cart: Array<Item>
+		cart: Array<Item>,
+		payments: Array<Payment>,
+		newOrder: () => void
 	}
 
-	let { cart }: Props = $props()
+	let { cart, payments = $bindable([]), newOrder }: Props = $props()
 	let total = $derived(
 		cart.reduce((sum, item) => sum + (item.quantity ?? 1) * item.price, 0)
 	);
 
-	let payments: Array<Payment> = $state([])
 
 	let remaining = $derived(
 		total - (payments.reduce((sum, payment) => sum + payment.amount, 0))
@@ -30,7 +31,7 @@
 		payments.push(actual)
 	}
 
-	function onremove(payment: Payment) {
+	function onRemove(payment: Payment) {
 		const index = payments.findIndex((item) => item.id === payment.id);
 		if (index !== -1) {
 			payments.splice(index, 1);
@@ -46,7 +47,7 @@
 			
 			<div class="flex flex-col gap-2 overflow-y-auto min-h-0 p-4 text-2xl">
 				{#each payments as payment}
-					<PaymentInfo payment={payment} onremove={onremove}/>
+					<PaymentInfo payment={payment} onRemove={onRemove}/>
 				{/each}
 			</div>
 		</div>
@@ -63,8 +64,8 @@
 			</div>
 
 			<div class="flex flex-1 flex-row gap-1">
-				<AddPayment addPayment={addPayment} />
-				<button class="flex-1 cursor-pointer rounded-lg bg-primary-400/50 p-2 uppercase">
+				<AddPayment addPayment={addPayment} disabled={payments.length > 0 ? true : false}/>
+				<button disabled={!(cart.length > 0)} onclick={newOrder} class="flex-1 cursor-pointer rounded-lg bg-primary-400/50 p-2 uppercase">
 					Place Order
 				</button>
 			</div>
