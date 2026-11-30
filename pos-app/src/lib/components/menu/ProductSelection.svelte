@@ -48,8 +48,8 @@
 		cart.push(actual)
 	}
 
-	onMount(() => {
-		fetchProducts()
+	onMount(async () => {
+		await fetchProducts()
 	})
 </script>
 

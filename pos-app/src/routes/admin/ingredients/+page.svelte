@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { Plus, Trash } from 'lucide-svelte';
 	import { onMount } from 'svelte';
-	import Overlay from '../../../lib/components/elements/Overlay.svelte';
 	import Filter from '../../../lib/components/elements/Filter.svelte';
 	import GreenPlusButton from '#lib/components/elements/GreenPlusButton.svelte';
 
@@ -93,8 +92,6 @@
 		getIngredient(selectedProducts);
 	});
 </script>
-
-<Overlay {isModalClosed} onCancel={closeModal} onRemove={confirmDelete} />
 
 <section class="m-3 h-[calc(100vh-6rem)] overflow-auto">
 	<div class="min-h-30 rounded-sm bg-gray-400"></div>
