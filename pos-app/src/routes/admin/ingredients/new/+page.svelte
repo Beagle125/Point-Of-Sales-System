@@ -2,7 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { MoveLeft } from 'lucide-svelte';
 
-	let message = $state('');
+	let errorMessage = $state('');
 
 	async function createIngredient(event: SubmitEvent) {
 		event.preventDefault();
@@ -21,7 +21,7 @@
 		const result = await response.json();
 
 		if (!response.ok) {
-			message = result.error;
+			errorMessage = result.error;
 			return false;
 		}
 
@@ -54,7 +54,7 @@
 					name="name"
 					required
 				/>
-				<p class="text-red-500">{message}</p>
+				<p class="text-red-500">{errorMessage}</p>
 			</div>
 		</div>
 	</div>
