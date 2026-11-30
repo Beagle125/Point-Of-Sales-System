@@ -5,6 +5,8 @@
 </script>
 
 <script lang="ts">
+	import { ChevronRight, MoveLeft, Pencil } from 'lucide-svelte';
+
 	import { onMount } from 'svelte';
 
 	interface Product {
@@ -122,6 +124,47 @@
 		form.reset();
 	}
 </script>
+
+<section class="flex h-full flex-col justify-between p-5">
+	<div>
+		<div class="flex justify-between">
+			<h1 class="text-xl">Ingredient 1</h1>
+			<a href="/admin/locations">
+				<MoveLeft class="cursor-pointer" />
+			</a>
+		</div>
+		<form class="mt-5 flex flex-col gap-3">
+			<div class="flex flex-col">
+				<label for="name" class="translate-y-0.5 text-sm">Name</label>
+				<div class="flex items-center gap-2">
+					<input
+						type="text"
+						class="w-[20vw] rounded-sm bg-gray-200 px-2 py-1 outline-none"
+						name="name"
+						required
+					/>
+					<Pencil size={20} class="cursor-pointer" />
+				</div>
+			</div>
+		</form>
+	</div>
+	<div class="flex items-center justify-between">
+		<div>
+			<button
+				class="cursor-pointer items-center rounded-full bg-red-500 px-3 py-2 text-white uppercase outline-none"
+				>Delete</button
+			>
+			<button
+				class="cursor-pointer items-center rounded-full bg-orange-200 px-3 py-2 uppercase outline-none"
+				>Save</button
+			>
+		</div>
+		<button
+			class="flex cursor-pointer items-center rounded-full bg-orange-200 px-3 py-2 uppercase outline-none"
+			>Next Ingredient <ChevronRight /></button
+		>
+	</div>
+</section>
 
 <form method="POST" onsubmit={createIngredient}>
 	<label>
