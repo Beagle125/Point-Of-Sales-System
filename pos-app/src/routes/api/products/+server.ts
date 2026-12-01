@@ -49,7 +49,12 @@ export const POST: RequestHandler = async ({ request }) => {
 	}
 
 	// validate if a product already has the same name
-	if (await db.query.products.findFirst({ where: eq(products.name, body.name) })) {
+	if (await db.query.products.findFirst({ where: (
+		and(
+			eq(products.name, body.name),
+			eq(products.product_validity, 'valid')
+		)
+	) })) {
 		return json({ error: 'Product name already exists' }, { status: 415 });
 	}
 
