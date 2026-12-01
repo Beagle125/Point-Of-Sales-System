@@ -28,7 +28,6 @@
 		if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
 
 		const result = await response.json();
-		console.log(result);
 
 		product_list = (result.data ?? []).map((entry: any) => ({
 			dbId: Number(entry.product_id),
@@ -53,7 +52,6 @@
 		if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
 
 		const result = await response.json();
-		console.log(result);
 
 		location_list = (result.data ?? []).map((entry: any) => ({
 			dbId: Number(entry.location_id),
@@ -85,7 +83,8 @@
 		console.log(result);
 
 		orders = (result.data ?? []).map((entry: any) => {
-			const orderId = Number(entry.order_id);
+			const raw = entry.orders ?? entry;
+			const orderId = Number(raw.order_id ?? raw.id);
 			return {
 				dbId: orderId,
 				id: crypto.randomUUID(),
