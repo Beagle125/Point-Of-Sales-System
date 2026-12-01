@@ -6,12 +6,12 @@
 		type Payment,
 		type PaymentValidity
 	} from '#lib/components/interfaces/Payment.ts';
-	import { Funnel, Plus, Trash } from 'lucide-svelte';
+	import { Plus } from 'lucide-svelte';
 	import { onMount } from 'svelte';
 
 	let payments: Array<Payment> = $state([]);
 	let selectedTransactionType = $state<string>('');
-	let isFilterClosed = $state(false);
+	let isFilterClosed = $state(true);
 
 	async function fetchPayments(transactionType: string = selectedTransactionType) {
 		const response = await fetch('/api/payments', {
