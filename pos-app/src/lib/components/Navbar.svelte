@@ -7,7 +7,7 @@
 	let active = $derived(home);
 </script>
 
-<nav class="flex h-16 items-center justify-between bg-surface-950 text-surface-50">
+<nav class="print:hidden flex h-16 items-center justify-between bg-surface-950 text-surface-50">
 	<a href="/" class="p-4">
 		<img src={Logo} alt="Logo" class="size-10" />
 	</a>

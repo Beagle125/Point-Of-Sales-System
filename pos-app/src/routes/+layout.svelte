@@ -24,8 +24,10 @@
 	<link rel="icon" href={favicon} />
 </svelte:head>
 
-<Navbar />
-{@render children()}
+<div class="flex flex-col min-h-screen h-screen"> 
+	<Navbar />
+	{@render children()}
+</div>
 
 <style>
 	:global(body) {
