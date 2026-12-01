@@ -4,18 +4,18 @@
 
 	interface Props {
 		children?: Snippet;
-		isFilterClosed: boolean;
-		onFilter: () => void;
 	}
 
-	let { isFilterClosed, children, onFilter }: Props = $props();
+	let { children }: Props = $props();
+
+	let isFilterClosed = $state(true);
 </script>
 
 <div class="relative">
 	<Funnel
 		class="flex cursor-pointer items-center justify-center rounded-full bg-orange-200 p-2	"
 		size={40}
-		onclick={onFilter}
+		onclick={() => (isFilterClosed = !isFilterClosed)}
 	/>
 	<div
 		class:hidden={isFilterClosed}

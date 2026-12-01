@@ -7,11 +7,9 @@
 		type PaymentValidity
 	} from '#lib/components/interfaces/Payment.ts';
 	import { Plus } from 'lucide-svelte';
-	import { onMount } from 'svelte';
 
 	let payments: Array<Payment> = $state([]);
-	let selectedTransactionType = $state<string>('');
-	let isFilterClosed = $state(true);
+	let selectedTransactionType = $state<string>('none');
 
 	async function fetchPayments(transactionType: string = selectedTransactionType) {
 		const response = await fetch('/api/payments', {
@@ -49,11 +47,6 @@
 		return result;
 	}
 
-	async function handleFilterChange(nextType: string) {
-		selectedTransactionType = nextType;
-		await fetchPayments(nextType);
-	}
-
 	async function removeItem(item: any) {
 		const response = await fetch(`/api/payments/${item.dbId}`, {
 			method: 'DELETE'
@@ -65,8 +58,8 @@
 		if (index !== -1) payments.splice(index, 1);
 	}
 
-	onMount(() => {
-		fetchPayments('none');
+	$effect(() => {
+		fetchPayments(selectedTransactionType);
 	});
 </script>
 
@@ -79,7 +72,7 @@
 		>
 			<Plus class="-translate-x-1" /> Create Payment
 		</a>
-		<Filter {isFilterClosed} onFilter={() => (isFilterClosed = isFilterClosed ? false : true)}>
+		<Filter>
 			<div>
 				<label class="flex items-center gap-2">
 					<input
@@ -109,8 +102,7 @@
 	<div class="mt-5 flex flex-col gap-1">
 		{#each payments as payment}
 			<div class="flex items-center justify-between rounded-lg bg-surface-100/50 uppercase">
-				<a href="/admin/locations/{payment.dbId}" class="block w-full px-5 py-3">{payment.amount}</a
-				>
+				<a href="/admin/payments/{payment.dbId}" class="block w-full px-5 py-3">{payment.amount}</a>
 				<DeleteItem item={payment} {removeItem} />
 			</div>
 		{/each}

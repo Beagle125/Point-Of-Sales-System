@@ -97,7 +97,7 @@
 	<div class="min-h-30 rounded-sm bg-gray-400"></div>
 	<div class="mt-5 flex items-center gap-1">
 		<GreenPlusButton location="/admin/ingredients/new">Create Ingredient</GreenPlusButton>
-		<Filter {isFilterClosed} onFilter={() => (isFilterClosed = isFilterClosed ? false : true)}>
+		<Filter>
 			{#each product_list as product}
 				<div>
 					<input type="checkbox" bind:group={selectedProducts} value={product.product_id} />
