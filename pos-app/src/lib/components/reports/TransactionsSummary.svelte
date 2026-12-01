@@ -17,7 +17,7 @@
         <th class="flex flex-1 rounded-sm  p-2 text-surface-50 text-center">Amount</th>
     </tr>
 </thead>
-<tbody class="flex text-surface-50">
+<tbody class="flex flex-col text-surface-50">
     {#each rows as row}
         <tr class="flex flex-1 w-full">
             <td class="flex flex-1 rounded-sm px-4 py-1 text-center">{row.transaction_type}</td>
