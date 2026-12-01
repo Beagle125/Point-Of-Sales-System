@@ -20,7 +20,7 @@
 		};
 	}
 
-	let { data, }: Props = $props();
+	let { data }: Props = $props();
 
 	let city_list: string[] = $state([]);
 	let name = $state('');
@@ -131,26 +131,29 @@
 	}
 </script>
 
-<section class="card preset-outlined-surface-700-300 text-surface-50 mx-auto max-w-lg space-y-4 p-4">
+<section
+	class="mx-auto max-w-lg space-y-4 card preset-outlined-surface-700-300 p-4 text-surface-50"
+>
 	<div class="flex items-center justify-between pb-3">
-		<button
-			type="button"
-			onclick={handleBack}
-			class="btn preset-filled-surface-700-300 "
-		>
+		<button type="button" onclick={handleBack} class="btn preset-filled-surface-700-300">
 			<MoveLeft class="h-4 w-4" />
 			<span>Back</span>
 		</button>
 	</div>
 
 	{#if errorMessage}
-		<div role="alert" class="rounded-xl border border-error-300 bg-error-50 px-3 py-2 text-sm text-error-700">
+		<div
+			role="alert"
+			class="rounded-xl border border-error-300 bg-error-50 px-3 py-2 text-sm text-error-700"
+		>
 			{errorMessage}
 		</div>
 	{/if}
 
 	{#if successMessage}
-		<div class="rounded-xl border border-success-300 bg-success-50 px-3 py-2 text-sm text-success-700">
+		<div
+			class="rounded-xl border border-success-300 bg-success-50 px-3 py-2 text-sm text-success-700"
+		>
 			{successMessage}
 		</div>
 	{/if}
@@ -210,7 +213,7 @@
 			<button
 				type="submit"
 				disabled={isSubmitting}
-				class="btn preset-filled-primary-600-400 items-center gap-1.5 rounded px-4 py-2 text-sm font-medium"
+				class="btn items-center gap-1.5 rounded preset-filled-primary-600-400 px-4 py-2 text-sm font-medium"
 			>
 				<span>{isSubmitting ? 'Saving...' : 'Save Changes'}</span>
 				<ChevronRight class="h-4 w-4" />
