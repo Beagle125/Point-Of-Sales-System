@@ -1,8 +1,7 @@
 <script lang="ts">
-	import { Plus, Trash } from 'lucide-svelte';
-	import { onMount } from 'svelte';
-	import Filter from '../../../lib/components/elements/Filter.svelte';
-	import GreenPlusButton from '#lib/components/elements/GreenPlusButton.svelte';
+	import DeleteItem from '#lib/components/elements/DeleteItem.svelte';
+	import Filter from '#lib/components/elements/Filter.svelte';
+	import { Plus } from 'lucide-svelte';
 
 	interface Product {
 		product_id: number;
@@ -10,93 +9,98 @@
 	}
 
 	interface Ingredient {
-		ingredient_id: number;
+		dbId: number;
+		id: string;
 		name: string;
 	}
 
-	let isFilterClosed = $state(true);
-	let isModalClosed = $state(true);
-
-	let ingredient_list = $state<Ingredient[]>([]);
+	let ingredients = $state<Ingredient[]>([]);
 	let product_list = $state<Product[]>([]);
 	let selectedProducts = $state<number[]>([]);
-	let selectedIngredient = $state<number | null>(null);
 
-	onMount(async () => {
-		let response = await fetch('/api/products', {
+	async function fetchProducts() {
+		const response = await fetch('/api/products', {
 			method: 'QUERY',
-			headers: { 'Content-Type': 'application/json' },
+			headers: {
+				'Content-Type': 'application/json'
+			},
 			body: JSON.stringify({
 				ingredients: [].map(Number)
 			})
 		});
-		product_list = (await response.json()).data;
-	});
 
-	async function getIngredients(products: number[]) {
+		if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+
+		const result = await response.json();
+		product_list = result.data;
+
+		return result;
+	}
+
+	async function fetchIngredients(products: number[]) {
 		const response = await fetch('/api/ingredients', {
 			method: 'QUERY',
-			headers: { 'Content-Type': 'application/json' },
+			headers: {
+				'Content-Type': 'application/json'
+			},
 			body: JSON.stringify({ products })
 		});
 
-		const result = await response.json();
-
-		if (!response.ok) {
-			// Show bad stuff here...
-			console.error(result);
-			return;
-		}
-
-		ingredient_list = result.data.map((item: any) => item.ingredients ?? item);
-	}
-
-	async function deleteIngredient(ingredientId: number) {
-		const response = await fetch(`/api/ingredients/${ingredientId}`, {
-			method: 'DELETE'
-		});
+		if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
 
 		const result = await response.json();
 		console.log(result);
 
-		if (!response.ok) {
-			// Show bad stuff here...
-			console.error(result);
-			return;
-		}
-
-		ingredient_list = ingredient_list.filter(
-			(ingredient) => ingredient.ingredient_id !== ingredientId
+		ingredients = result.data.map(
+			(entry: {
+				ingredient_id: number;
+				name: string;
+				ingredients: {
+					ingredient_id: number;
+					name: string;
+				};
+			}) => {
+				const raw = entry.ingredients ?? entry;
+				return {
+					dbId: raw.ingredient_id as number,
+					id: crypto.randomUUID(),
+					name: raw.name as string
+				};
+			}
 		);
+
+		return result;
 	}
 
-	function openModal(ingredientId: number) {
-		selectedIngredient = ingredientId;
-		isModalClosed = false;
-	}
+	async function removeItem(item: any) {
+		// remove from db
+		const response = await fetch(`/api/ingredients/${item.dbId}`, {
+			method: 'DELETE'
+		});
 
-	function closeModal() {
-		isModalClosed = true;
-		selectedIngredient = null;
-	}
+		console.log(await response.json());
 
-	async function confirmDelete() {
-		if (selectedIngredient == null) return;
-
-		await deleteIngredient(selectedIngredient);
-
-		closeModal();
+		// remove from front
+		const index = ingredients.findIndex((entry) => entry.id === item.id);
+		if (index !== -1) {
+			ingredients.splice(index, 1);
+		}
 	}
 
 	$effect(() => {
-		getIngredients(selectedProducts);
+		fetchIngredients(selectedProducts);
 	});
 </script>
 
 <section class="m-3 h-[calc(100vh-6rem)] overflow-auto">
 	<div class="min-h-30 rounded-sm bg-gray-400"></div>
 	<div class="mt-5 flex items-center gap-1">
-		<GreenPlusButton location="/admin/ingredients/new">Create Ingredient</GreenPlusButton>
+		<a
+			href="./ingredients/new"
+			class="btn flex items-center rounded-lg preset-filled-success-600-400 p-2 px-4 text-surface-50 uppercase"
+		>
+			<Plus class="-translate-x-1" /> Create Ingredient
+		</a>
 		<Filter>
 			{#each product_list as product}
 				<div>
@@ -107,18 +111,13 @@
 		</Filter>
 	</div>
 	<div class="mt-5 flex flex-col gap-1">
-		{#if ingredient_list.length > 0}
-			{#each ingredient_list as ingredient}
-				<div class="flex items-center justify-between rounded-full bg-gray-200 uppercase">
-					<a href={`/admin/ingredients/${ingredient.ingredient_id}`} class="block w-full px-5 py-3"
+		{#if ingredients.length > 0}
+			{#each ingredients as ingredient}
+				<div class="flex items-center justify-between rounded-lg bg-surface-100/50 uppercase">
+					<a href="/admin/ingredients/{ingredient.dbId}" class="block w-full px-5 py-3"
 						>{ingredient.name}</a
 					>
-					<button
-						class="cursor-pointer px-5 py-3"
-						onclick={() => openModal(ingredient.ingredient_id)}
-					>
-						<Trash size={20} />
-					</button>
+					<DeleteItem item={ingredient} {removeItem} />
 				</div>
 			{/each}
 		{:else}
