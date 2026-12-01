@@ -80,7 +80,6 @@
 		if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
 
 		const result = await response.json();
-		console.log(result);
 
 		orders = (result.data ?? []).map((entry: any) => {
 			const raw = entry.orders ?? entry;
@@ -101,7 +100,6 @@
 			method: 'DELETE'
 		});
 
-		console.log(await response.json());
 
 		// remove from front
 		const index = orders.findIndex((entry) => entry.id === item.id);

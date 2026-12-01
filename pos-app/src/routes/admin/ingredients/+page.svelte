@@ -45,7 +45,6 @@
 		if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
 
 		const result = await response.json();
-		console.log(result);
 
 		ingredients = result.data.map(
 			(entry: {
@@ -74,7 +73,6 @@
 			method: 'DELETE'
 		});
 
-		console.log(await response.json());
 
 		// remove from front
 		const index = ingredients.findIndex((entry) => entry.id === item.id);

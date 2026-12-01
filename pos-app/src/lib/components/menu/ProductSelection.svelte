@@ -25,7 +25,6 @@
 		}
 
 		const result = await response.json();
-		console.log(result);
 		products = result.data.map(
 			(entry: { product_id: number; name: string; unit_price: number }) => {
 				return {
