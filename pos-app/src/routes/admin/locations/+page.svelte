@@ -1,43 +1,58 @@
 <script lang="ts">
 	import DeleteItem from '#lib/components/elements/DeleteItem.svelte';
-	import type { Item } from '#lib/components/interfaces/Item.ts';
+	import Filter from '#lib/components/elements/Filter.svelte';
 	import { LocationStatus, type Location } from '#lib/components/interfaces/Locations.ts';
 	import { Plus } from 'lucide-svelte';
 	import { onMount } from 'svelte';
 
-	let locations: Array<Location> = $state([]);
+	let locations = $state<Location[]>([]);
+	let city_list = $state<string[]>([]);
+	let selectedCities = $state<string[]>([]);
 
-	async function fetchLocation(products?: Array<Item>) {
+	async function fetchCities() {
+		const response = await fetch('/api/locations', {
+			method: 'GET'
+		});
+
+		if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+
+		const result = await response.json();
+		city_list = (result.data ?? []).map((entry: { city: string }) => entry.city);
+
+		return result;
+	}
+
+	async function fetchLocations(cities: string[]) {
 		const response = await fetch('/api/locations', {
 			method: 'QUERY',
 			headers: {
 				'Content-Type': 'application/json'
 			},
-			body: JSON.stringify({ products })
+			body: JSON.stringify({ cities })
 		});
 
 		if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
 
 		const result = await response.json();
 		console.log(result);
-		locations = result.data.map(
+
+		locations = (result.data ?? []).map(
 			(entry: {
 				location_id: number;
 				name: string;
 				city: string;
 				street: string;
 				location_validity: string;
-			}) => {
-				return {
-					dbId: entry.location_id,
-					id: crypto.randomUUID(),
-					name: entry.name,
-					city: entry.city,
-					street: entry.street,
-					location_validity: entry.location_validity as LocationStatus
-				};
-			}
+			}) => ({
+				dbId: entry.location_id,
+				id: crypto.randomUUID(),
+				name: entry.name,
+				city: entry.city,
+				street: entry.street,
+				location_validity: entry.location_validity as LocationStatus
+			})
 		);
+
 		return result;
 	}
 
@@ -57,7 +72,11 @@
 	}
 
 	onMount(() => {
-		fetchLocation();
+		fetchCities();
+	});
+
+	$effect(() => {
+		fetchLocations(selectedCities);
 	});
 </script>
 
@@ -70,14 +89,27 @@
 		>
 			<Plus class="-translate-x-1" /> Create Location
 		</a>
+		<Filter>
+			{#each city_list as city}
+				<div>
+					<input type="checkbox" bind:group={selectedCities} value={city} />
+					{city}
+				</div>
+			{/each}
+		</Filter>
 	</div>
 	<div class="mt-5 flex flex-col gap-1">
-		{#each locations as location}
-			<div class="flex items-center justify-between rounded-lg bg-surface-100/50 uppercase">
-				<a href="/admin/locations/{location.dbId}" class="block w-full px-5 py-3">{location.name}</a
-				>
-				<DeleteItem item={location} {removeItem} />
-			</div>
-		{/each}
+		{#if locations.length > 0}
+			{#each locations as location}
+				<div class="flex items-center justify-between rounded-lg bg-surface-100/50 uppercase">
+					<a href="/admin/locations/{location.dbId}" class="block w-full px-5 py-3"
+						>{location.name}</a
+					>
+					<DeleteItem item={location} {removeItem} />
+				</div>
+			{/each}
+		{:else}
+			<p class="text-gray-500">No locations found.</p>
+		{/if}
 	</div>
 </section>
