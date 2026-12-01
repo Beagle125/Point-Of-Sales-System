@@ -125,3 +125,35 @@ export const PUT: RequestHandler = async ({ params, request }) => {
 
 	return json({ success: true }, { status: 201 });
 };
+
+export const GET: RequestHandler = async ({ params }) => {
+	const orderId = Number(params.id);
+
+	if (!Number.isInteger(orderId) || orderId <= 0) {
+		return json({ error: 'Invalid order ID.' }, { status: 400 });
+	}
+
+	const order = await db.query.orders.findFirst({
+		where: and(eq(orders.order_id, orderId), eq(orders.order_validity, 'valid'))
+	});
+
+	if (!order) {
+		return json({ error: 'Order not found or was deleted.' }, { status: 404 });
+	}
+
+	const items = await db
+		.select({
+			product_id: product_orders.product_id,
+			quantity: product_orders.quantity,
+			unit_price: product_orders.unit_price
+		})
+		.from(product_orders)
+		.where(eq(product_orders.order_id, orderId));
+
+	return json({
+		data: {
+			...order,
+			product_arr: items
+		}
+	});
+};

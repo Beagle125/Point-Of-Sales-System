@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { ChevronRight, MoveLeft, Pencil } from 'lucide-svelte';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { ChevronRight, MoveLeft } from 'lucide-svelte';
 	import { onMount } from 'svelte';
 
 	interface Product {
@@ -13,371 +15,282 @@
 		name: string;
 		street: string;
 		city: string;
-		location_status: string;
+		location_status?: string;
 	}
+
+	interface OrderProductItem {
+		product_id: number;
+		quantity: number;
+	}
+
+	interface OrderData {
+		order_id: number;
+		location_id: number;
+		products?: OrderProductItem[];
+		product_arr?: OrderProductItem[];
+	}
+
+	const id = $derived(Number(page.params.id));
+
 	type ProductSelection = { selected: boolean; quantity: number };
 
 	let product_list: Product[] = $state([]);
 	let location_list: Location[] = $state([]);
-	let selections_post: Record<number, ProductSelection> = $state({});
-	let selections_put: Record<number, ProductSelection> = $state({});
+	let selectedLocationId = $state<string>('');
+	let selections: Record<number, ProductSelection> = $state({});
+
+	let isLoading = $state(true);
+	let isSubmitting = $state(false);
+	let errorMessage = $state<string | null>(null);
+	let successMessage = $state<string | null>(null);
+
+	function handleBack() {
+		goto('/admin/orders');
+	}
+
+	function initSelections(products: Product[], existingItems: OrderProductItem[] = []) {
+		const itemMap = new Map<number, number>();
+		for (const item of existingItems) {
+			itemMap.set(item.product_id, item.quantity);
+		}
+
+		const next: Record<number, ProductSelection> = {};
+		for (const product of products) {
+			const qty = itemMap.get(product.product_id) ?? 0;
+			next[product.product_id] = {
+				selected: qty > 0,
+				quantity: qty > 0 ? qty : 1
+			};
+		}
+		selections = next;
+	}
 
 	onMount(async () => {
-		let response_product = await fetch('/api/products', {
-			method: 'QUERY',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({
-				ingredients: [].map(Number)
-			})
-		});
-		product_list = (await response_product.json()).data;
+		try {
+			const [productsRes, locationsRes] = await Promise.all([
+				fetch('/api/products', {
+					method: 'QUERY',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ ingredients: [].map(Number) })
+				}),
+				fetch('/api/locations', {
+					method: 'QUERY',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ cities: [].map(String) })
+				})
+			]);
 
-		for (let product of product_list) {
-			selections_post[product.product_id] = { selected: false, quantity: 0 };
-			selections_put[product.product_id] = { selected: false, quantity: 0 };
+			if (productsRes.ok) {
+				const productPayload = await productsRes.json();
+				product_list = productPayload.data ?? [];
+			}
+
+			if (locationsRes.ok) {
+				const locationPayload = await locationsRes.json();
+				location_list = locationPayload.data ?? [];
+			}
+
+			if (Object.keys(selections).length === 0 && product_list.length > 0) {
+				initSelections(product_list);
+			}
+		} catch (err) {
+			console.error('Failed to load products or locations:', err);
 		}
-
-		let response_location = await fetch('/api/locations', {
-			method: 'QUERY',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({
-				cities: [].map(String)
-			})
-		});
-
-		location_list = (await response_location.json()).data;
 	});
 
-	async function createOrder(event: SubmitEvent) {
-		event.preventDefault();
+	$effect(() => {
+		let cancelled = false;
 
-		const form = event.currentTarget as HTMLFormElement;
-		const data = new FormData(form);
-
-		const product_arr = Object.entries(selections_post)
-			.filter(([id, data]) => data.selected && data.quantity > 0)
-			.map(([id, data]) => ({ product_id: Number(id), quantity: Number(data.quantity) }));
-
-		if (product_arr.length < 1) {
-			console.log('Enter atleast one product');
+		if (!id) {
+			isLoading = false;
+			errorMessage = 'Missing order ID.';
 			return;
 		}
 
-		let response;
+		async function loadInitialOrder() {
+			isLoading = true;
+			errorMessage = null;
+			successMessage = null;
 
-		if (data.get('has_payment')) {
-			response = await fetch('/api/orders', {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({
-					location_id: Number(data.get('location')),
-					product_arr: product_arr,
-					payment_amount: data.get('payment_amount'),
-					transaction_type: data.get('transaction_type')
-				})
-			});
-		} else {
-			response = await fetch('/api/orders', {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({
-					location_id: Number(data.get('location')),
-					product_arr: product_arr,
-					payment_amount: null,
-					transaction_type: null
-				})
-			});
+			try {
+				const res = await fetch(`/api/orders/${id}`);
+				const result = await res.json();
+
+				if (cancelled) return;
+
+				if (!res.ok) {
+					errorMessage = result?.error ?? 'Failed to load order.';
+					return;
+				}
+
+				const order: OrderData = result.data;
+				selectedLocationId = order.location_id ? String(order.location_id) : '';
+				const existingItems = order.product_arr ?? order.products ?? [];
+
+				if (product_list.length > 0) {
+					initSelections(product_list, existingItems);
+				} else {
+					// Fallback if order resolves before product_list finishes loading
+					const fallback: Record<number, ProductSelection> = {};
+					for (const item of existingItems) {
+						fallback[item.product_id] = {
+							selected: item.quantity > 0,
+							quantity: item.quantity > 0 ? item.quantity : 1
+						};
+					}
+					selections = fallback;
+				}
+			} catch {
+				if (!cancelled) {
+					errorMessage = 'Network error while loading order.';
+				}
+			} finally {
+				if (!cancelled) {
+					isLoading = false;
+				}
+			}
 		}
 
-		const result = await response.json();
-		console.log(result);
+		loadInitialOrder();
 
-		if (!response.ok) {
-			// Show bad stuff here...
-			return;
-		}
-
-		// reset the selections
-		Object.entries(selections_post).map(([id, data]) => {
-			data.selected = false;
-			data.quantity = 0;
-		});
-
-		form.reset();
-	}
-
-	async function deleteOrder(event: SubmitEvent) {
-		event.preventDefault();
-
-		const form = event.currentTarget as HTMLFormElement;
-		const data = new FormData(form);
-		const orderId = data.get('order_id');
-
-		const response = await fetch(`/api/orders/${orderId}`, {
-			method: 'DELETE'
-		});
-
-		const result = await response.json();
-		console.log(result);
-
-		if (!response.ok) {
-			// Show bad stuff here...
-			return;
-		}
-
-		form.reset();
-	}
+		return () => {
+			cancelled = true;
+		};
+	});
 
 	async function updateOrder(event: SubmitEvent) {
 		event.preventDefault();
+		errorMessage = null;
+		successMessage = null;
 
-		const form = event.currentTarget as HTMLFormElement;
-		const data = new FormData(form);
-		const orderId = data.get('order_id');
-
-		const product_arr = Object.entries(selections_put)
-			.filter(([id, data]) => data.selected && data.quantity > 0)
-			.map(([id, data]) => ({ product_id: Number(id), quantity: Number(data.quantity) }));
-
-		const response = await fetch(`/api/orders/${orderId}`, {
-			method: 'PUT',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({
-				location_id: Number(data.get('location')),
-				product_arr: product_arr
-			})
-		});
-
-		const result = await response.json();
-		console.log(result);
-
-		if (!response.ok) {
-			// Show bad stuff here...
+		const locationIdNum = Number(selectedLocationId);
+		if (!Number.isInteger(locationIdNum) || locationIdNum <= 0) {
+			errorMessage = 'Please select a valid location.';
 			return;
 		}
 
-		// reset the selections
-		Object.entries(selections_put).map(([id, data]) => {
-			data.selected = false;
-			data.quantity = 0;
-		});
+		const product_arr = Object.entries(selections)
+			.filter(([, item]) => item.selected && item.quantity > 0)
+			.map(([id, item]) => ({
+				product_id: Number(id),
+				quantity: Number(item.quantity)
+			}));
 
-		form.reset();
-	}
+		isSubmitting = true;
 
-	async function getOrder(event: SubmitEvent) {
-		event.preventDefault();
+		try {
+			const response = await fetch(`/api/orders/${id}`, {
+				method: 'PUT',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					location_id: locationIdNum,
+					product_arr
+				})
+			});
 
-		const form = event.currentTarget as HTMLFormElement;
-		const data = new FormData(form);
+			const result = await response.json();
 
-		const response = await fetch('/api/orders', {
-			method: 'QUERY',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({
-				locations: data.getAll('locations[]').map(Number),
-				products: data.getAll('products[]').map(Number)
-			})
-		});
+			if (!response.ok) {
+				errorMessage = result?.error ?? result?.message ?? 'Failed to update order.';
+				return;
+			}
 
-		const result = await response.json();
-		console.log(result);
-
-		if (!response.ok) {
-			// Show bad stuff here...
-			return;
+			successMessage = 'Order updated.';
+		} catch {
+			errorMessage = 'Network error while updating order.';
+		} finally {
+			isSubmitting = false;
 		}
-
-		form.reset();
 	}
 </script>
 
-<section class="flex h-full flex-col justify-between p-5">
-	<div>
-		<div class="flex justify-between">
-			<h1 class="text-xl">Order No. 1</h1>
-			<a href="/admin/locations">
-				<MoveLeft class="cursor-pointer" />
-			</a>
-		</div>
-		<form class="mt-5 flex flex-col gap-3">
-			<div class="flex flex-col">
-				<label for="name" class="translate-y-0.5 text-sm">Location</label>
-				<div class="flex items-center gap-2">
-					<input
-						type="text"
-						class="w-[20vw] rounded-sm bg-gray-200 px-2 py-1 outline-none"
-						name="name"
-						required
-					/>
-					<Pencil size={20} class="cursor-pointer" />
-				</div>
-			</div>
-			<div class="flex flex-col">
-				<label for="name" class="translate-y-0.5 text-sm">Order date</label>
-				<div class="flex items-center gap-2">
-					<input type="date" class="w-[20vw] rounded-sm bg-gray-200 px-2 py-1 outline-none" />
-					<Pencil size={20} class="cursor-pointer" />
-				</div>
-			</div>
-			<div class="flex flex-col">
-				<label for="name" class="translate-y-0.5 text-sm">Product</label>
-				<div class="flex items-center gap-2">
-					<input
-						type="text"
-						class="w-[20vw] rounded-sm bg-gray-200 px-2 py-1 outline-none"
-						name="name"
-						required
-					/>
-					<Pencil size={20} class="cursor-pointer" />
-				</div>
-			</div>
-			<div class="flex flex-col">
-				<label for="name" class="translate-y-0.5 text-sm">Quantity</label>
-				<div class="flex items-center gap-2">
-					<input
-						type="number"
-						class="w-[20vw] rounded-sm bg-gray-200 px-2 py-1 outline-none"
-						name="name"
-						required
-					/>
-					<Pencil size={20} class="cursor-pointer" />
-				</div>
-			</div>
-			<div class="flex flex-col">
-				<label for="name" class="translate-y-0.5 text-sm">Unit price</label>
-				<div class="flex items-center gap-2">
-					<input
-						type="number"
-						class="w-[20vw] rounded-sm bg-gray-200 px-2 py-1 outline-none"
-						name="name"
-						required
-					/>
-					<Pencil size={20} class="cursor-pointer" />
-				</div>
-			</div>
-		</form>
+<section
+	class="mx-auto max-w-lg space-y-4 card preset-outlined-surface-700-300 p-4 text-surface-50"
+>
+	<div class="flex items-center justify-between pb-3">
+		<button type="button" onclick={handleBack} class="btn preset-filled-surface-700-300">
+			<MoveLeft class="h-4 w-4" />
+			<span>Back</span>
+		</button>
+		<h1 class="text-lg font-semibold">Update Order #{id}</h1>
 	</div>
-	<div class="flex items-center justify-between">
-		<div>
-			<button
-				class="cursor-pointer items-center rounded-full bg-red-500 px-3 py-2 text-white uppercase outline-none"
-				>Delete</button
-			>
-			<button
-				class="cursor-pointer items-center rounded-full bg-orange-200 px-3 py-2 uppercase outline-none"
-				>Save</button
-			>
-		</div>
-		<button
-			class="flex cursor-pointer items-center rounded-full bg-orange-200 px-3 py-2 uppercase outline-none"
-			>Next Ingredient <ChevronRight /></button
+
+	{#if errorMessage}
+		<div
+			role="alert"
+			class="rounded-xl border border-error-300 bg-error-50 px-3 py-2 text-sm text-error-700"
 		>
-	</div>
+			{errorMessage}
+		</div>
+	{/if}
+
+	{#if successMessage}
+		<div
+			class="rounded-xl border border-success-300 bg-success-50 px-3 py-2 text-sm text-success-700"
+		>
+			{successMessage}
+		</div>
+	{/if}
+
+	{#if isLoading}
+		<p class="text-sm text-surface-300">Loading order...</p>
+	{:else}
+		<form onsubmit={updateOrder} class="space-y-4">
+			<div>
+				<label for="order-location" class="label">
+					<span class="label-text">Location</span>
+					<select
+						id="order-location"
+						name="location_id"
+						required
+						bind:value={selectedLocationId}
+						class="select"
+					>
+						<option value="" disabled>Select a location</option>
+						{#each location_list as location}
+							<option value={String(location.location_id)}>{location.name}</option>
+						{/each}
+					</select>
+				</label>
+			</div>
+
+			<fieldset class="space-y-2 rounded border border-surface-700 p-3">
+				<legend class="px-1 text-sm font-medium text-surface-200">Products</legend>
+				{#each product_list as product}
+					{@const selection = selections[product.product_id]}
+					{#if selection}
+						<div class="flex items-center justify-between gap-3 py-1">
+							<label class="flex flex-1 cursor-pointer items-center gap-2 text-sm">
+								<input
+									type="checkbox"
+									class="checkbox"
+									bind:checked={selection.selected}
+								/>
+								<span>{product.name}</span>
+								<span class="text-xs text-surface-400">({product.unit_price})</span>
+							</label>
+							<input
+								type="number"
+								min="1"
+								step="1"
+								disabled={!selection.selected}
+								bind:value={selection.quantity}
+								class="input w-24 text-sm"
+								aria-label="Quantity for {product.name}"
+							/>
+						</div>
+					{/if}
+				{/each}
+			</fieldset>
+
+			<button
+				type="submit"
+				disabled={isSubmitting}
+				class="btn items-center gap-1.5 rounded preset-filled-primary-600-400 px-4 py-2 text-sm font-medium"
+			>
+				<span>{isSubmitting ? 'Saving...' : 'Save Changes'}</span>
+				<ChevronRight class="h-4 w-4" />
+			</button>
+		</form>
+	{/if}
 </section>
-
-<form method="POST" onsubmit={createOrder}>
-	<fieldset>
-		<legend>Select Location</legend>
-		{#each location_list as location}
-			<label>
-				<input type="radio" name="location" value={location.location_id} required />
-				{location.name}
-			</label>
-		{/each}
-	</fieldset>
-	<fieldset>
-		<legend>Select Products</legend>
-		{#each product_list as product}
-			{@const selection = selections_post[product.product_id]}
-			<label>
-				<input type="checkbox" bind:checked={selection.selected} />
-				{product.name}
-				<input
-					type="number"
-					disabled={!selection.selected}
-					bind:value={selection.quantity}
-					min="1"
-					step="1"
-				/>
-			</label>
-			<br />
-		{/each}
-	</fieldset>
-	<label>
-		Enter Optional Payment
-		<input type="checkbox" name="has_payment" />Add payment<br />
-		<input type="number" name="payment_amount" min="0" step="0.0001" />
-		<select name="transaction_type" id="transaction_type">
-			<option value="e-wallet">e-wallet</option>
-			<option value="cash">cash</option>
-			<option value="card">card</option>
-		</select>
-	</label>
-	<button type="submit">Place Order</button>
-</form>
-
-<form method="POST" onsubmit={deleteOrder}>
-	<label>
-		Order ID to delete
-		<input type="number" name="order_id" required />
-	</label>
-	<button type="submit">Delete order</button>
-</form>
-
-<form method="POST" onsubmit={updateOrder}>
-	<label>
-		Order ID to update
-		<input type="number" name="order_id" required />
-	</label>
-	<fieldset>
-		<legend>Select Location</legend>
-		{#each location_list as location}
-			<label>
-				<input type="radio" name="location" value={location.location_id} required />
-				{location.name}
-			</label>
-		{/each}
-	</fieldset>
-	<fieldset>
-		<legend>Select Products</legend>
-		{#each product_list as product}
-			{@const selection = selections_put[product.product_id]}
-			<label>
-				<input type="checkbox" bind:checked={selection.selected} />
-				{product.name}
-				<input
-					type="number"
-					disabled={!selection.selected}
-					bind:value={selection.quantity}
-					min="1"
-					step="1"
-				/>
-			</label>
-			<br />
-		{/each}
-	</fieldset>
-	<button type="submit">Update Order</button>
-</form>
-
-<form action="QUERY" onsubmit={getOrder}>
-	<fieldset>
-		<legend>Filter Products</legend>
-		{#each product_list as product}
-			<label>
-				<input type="checkbox" name="products[]" value={product.product_id} />
-				{product.name}
-			</label>
-		{/each}
-	</fieldset>
-	<fieldset>
-		<legend>Filter Locations</legend>
-		{#each location_list as location}
-			<label>
-				<input type="checkbox" name="locations[]" value={location.location_id} />
-				{location.name}
-			</label>
-		{/each}
-	</fieldset>
-	<button type="submit">Get Orders</button>
-</form>
