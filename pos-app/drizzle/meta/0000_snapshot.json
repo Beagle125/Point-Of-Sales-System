@@ -1,7 +1,7 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "c354a9dd-7f9a-41b1-8fe2-bf00e3476021",
+  "id": "1a4b818f-f31a-483f-b0ba-096957f427a6",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "ingredients": {
@@ -17,6 +17,13 @@
         "name": {
           "name": "name",
           "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ingredient_validity": {
+          "name": "ingredient_validity",
+          "type": "enum('valid','void')",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
@@ -65,6 +72,13 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
+        },
+        "location_validity": {
+          "name": "location_validity",
+          "type": "enum('void','valid')",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
         }
       },
       "indexes": {},
@@ -100,6 +114,13 @@
         "order_date": {
           "name": "order_date",
           "type": "datetime",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "order_validity": {
+          "name": "order_validity",
+          "type": "enum('valid','void')",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
@@ -162,6 +183,13 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
+        },
+        "payment_validity": {
+          "name": "payment_validity",
+          "type": "enum('valid','void')",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
         }
       },
       "indexes": {},
@@ -221,8 +249,8 @@
           "columnsTo": [
             "product_id"
           ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
         },
         "product_ingredients_ingredient_id_ingredients_ingredient_id_fk": {
           "name": "product_ingredients_ingredient_id_ingredients_ingredient_id_fk",
@@ -234,8 +262,8 @@
           "columnsTo": [
             "ingredient_id"
           ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -294,8 +322,8 @@
           "columnsTo": [
             "product_id"
           ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
         },
         "product_orders_order_id_orders_order_id_fk": {
           "name": "product_orders_order_id_orders_order_id_fk",
@@ -307,8 +335,8 @@
           "columnsTo": [
             "order_id"
           ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -346,6 +374,13 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
+        },
+        "product_validity": {
+          "name": "product_validity",
+          "type": "enum('valid','void')",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
         }
       },
       "indexes": {},
@@ -362,7 +397,151 @@
       "checkConstraint": {}
     }
   },
-  "views": {},
+  "views": {
+    "location_revenue": {
+      "columns": {
+        "location_id": {
+          "name": "location_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "order_date": {
+          "name": "order_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "name": "location_revenue",
+      "isExisting": false,
+      "definition": "select `locations`.`location_id`, \n                CONCAT_WS(', ', `locations`.`name`, `locations`.`street`, `locations`.`city`)\n             as `location`, `product_orders`.`quantity` * `product_orders`.`unit_price` as `revenue`, `orders`.`order_date` from `locations` inner join `orders` on `locations`.`location_id` = `orders`.`location_id` inner join `product_orders` on `product_orders`.`order_id` = `orders`.`order_id`",
+      "algorithm": "undefined",
+      "sqlSecurity": "definer"
+    },
+    "product_revenue": {
+      "columns": {
+        "product_id": {
+          "name": "product_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "order_date": {
+          "name": "order_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "name": "product_revenue",
+      "isExisting": false,
+      "definition": "select `product_orders`.`product_id`, `products`.`name`, `product_orders`.`quantity` * `product_orders`.`unit_price` as `revenue`, `orders`.`order_date` from `product_orders` inner join `products` on `product_orders`.`product_id` = `products`.`product_id` inner join `orders` on `product_orders`.`order_id` = `orders`.`order_id`",
+      "algorithm": "undefined",
+      "sqlSecurity": "definer"
+    },
+    "qty_per_product": {
+      "columns": {
+        "product_id": {
+          "name": "product_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "quantity": {
+          "name": "quantity",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "order_date": {
+          "name": "order_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "name": "qty_per_product",
+      "isExisting": false,
+      "definition": "select `product_orders`.`product_id`, `products`.`name`, `product_orders`.`quantity`, `orders`.`order_date` from `product_orders` inner join `products` on `product_orders`.`product_id` = `products`.`product_id` inner join `orders` on `product_orders`.`order_id` = `orders`.`order_id`",
+      "algorithm": "undefined",
+      "sqlSecurity": "definer"
+    },
+    "transactions_summary": {
+      "columns": {
+        "amount": {
+          "name": "amount",
+          "type": "decimal(19,4)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "transaction_type": {
+          "name": "transaction_type",
+          "type": "enum('e-wallet','cash','card')",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "order_date": {
+          "name": "order_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "name": "transactions_summary",
+      "isExisting": false,
+      "definition": "select `payments`.`amount`, `payments`.`transaction_type`, `orders`.`order_date` from `payments` inner join `orders` on `payments`.`order_id` = `orders`.`order_id`",
+      "algorithm": "undefined",
+      "sqlSecurity": "definer"
+    },
+    "unpaid_orders": {
+      "columns": {
+        "order_id": {
+          "name": "order_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "order_date": {
+          "name": "order_date",
+          "type": "datetime",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "name": "unpaid_orders",
+      "isExisting": false,
+      "definition": "select `orders`.`order_id`, `orders`.`order_date`, \n                CONCAT_WS(', ', `locations`.`name`, `locations`.`street`, `locations`.`city`)\n             as `location`, `product_names`, \n                COALESCE(`order_total`, 0) - COALESCE(`total_paid`, 0)\n             as `remaining_amount_due` from `orders` inner join `locations` on `orders`.`location_id` = `locations`.`location_id` left join (select `product_orders`.`order_id`, JSON_ARRAYAGG(`products`.`name`) as `product_names`, COALESCE(SUM(`product_orders`.`quantity` * `product_orders`.`unit_price`), 0) as `order_total` from `product_orders` inner join `products` on `product_orders`.`product_id` = `products`.`product_id` group by `product_orders`.`order_id`) `order_items` on `orders`.`order_id` = `order_items`.`order_id` left join (select `order_id`, COALESCE(SUM(`amount`), 0) as `total_paid` from `payments` where `payments`.`payment_validity` = 'valid' group by `payments`.`order_id`) `valid_payments` on `orders`.`order_id` = `valid_payments`.`order_id` having remaining_amount_due > 0",
+      "algorithm": "undefined",
+      "sqlSecurity": "definer"
+    }
+  },
   "_meta": {
     "schemas": {},
     "tables": {},

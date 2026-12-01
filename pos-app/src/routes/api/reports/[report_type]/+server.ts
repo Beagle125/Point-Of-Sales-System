@@ -48,8 +48,8 @@ export const QUERY: RequestHandler = async ({ params, request }) => {
 	}
 
 	// get the time range to show the report
-    const thisMonth = new Date(Date.UTC(body.year, body.month, 1));
-    const nextMonth = new Date(Date.UTC(body.year, body.month + 1, 1));
+    const thisMonth = new Date(Date.UTC(body.year, body.month - 1, 1));
+    const nextMonth = new Date(Date.UTC(body.year, body.month, 1));
 
     const result = await reports[params.report_type](thisMonth, nextMonth);
 
