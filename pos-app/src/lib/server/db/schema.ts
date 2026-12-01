@@ -1,12 +1,15 @@
 import {
 	primaryKey,
-	mysqlTable,
+    mysqlTable,
+	mysqlView,
 	int,
 	decimal,
 	mysqlEnum,
 	datetime,
 	varchar
 } from 'drizzle-orm/mysql-core';
+
+import { eq, sql } from 'drizzle-orm';
 
 // products Table
 export const products = mysqlTable('products', {
@@ -86,4 +89,18 @@ export const product_orders = mysqlTable(
 		unit_price: decimal('unit_price', { precision: 19, scale: 4 }).notNull()
 	},
 	(table) => [primaryKey({ columns: [table.product_id, table.order_id] })]
+);
+
+// Product Revenue Report.
+export const product_revenue = mysqlView('product_revenue').as((qb) =>
+    qb
+        .select({
+            product_id: product_orders.product_id,
+            product_name: products.name,
+            revenue: sql<number>`${product_orders.quantity} * ${product_orders.unit_price}`.as('revenue'),
+            order_date: orders.order_date
+        })
+        .from(product_orders)
+        .innerJoin(products, eq(product_orders.product_id, products.product_id))
+        .innerJoin(orders, eq(product_orders.order_id, orders.order_id))
 );

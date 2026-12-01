@@ -43,6 +43,13 @@
       "when": 1794407375508,
       "tag": "0005_aberrant_klaw",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1795871744350,
+      "tag": "0006_silly_maximus",
+      "breakpoints": true
     }
   ]
 }
