@@ -8,7 +8,7 @@
 	let isSubmitting = $state(false);
 
 	function handleBack() {
-		goto('/admin/locations');
+		goto('/admin/payments');
 	}
 
 	async function createPayment(event: SubmitEvent): Promise<boolean> {

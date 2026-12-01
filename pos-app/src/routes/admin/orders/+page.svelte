@@ -100,7 +100,6 @@
 			method: 'DELETE'
 		});
 
-
 		// remove from front
 		const index = orders.findIndex((entry) => entry.id === item.id);
 		if (index !== -1) {
@@ -148,7 +147,9 @@
 		{#if orders.length > 0}
 			{#each orders as order}
 				<div class="flex items-center justify-between rounded-lg bg-surface-100/50 uppercase">
-					<a href="/admin/orders/{order.dbId}" class="block w-full px-5 py-3">{order.label}</a>
+					<a href="/admin/orders/{order.dbId}" class="block w-full px-5 py-3 text-white"
+						>{order.label}</a
+					>
 					<DeleteItem item={order} {removeItem} />
 				</div>
 			{/each}

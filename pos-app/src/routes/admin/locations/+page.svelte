@@ -61,7 +61,6 @@
 			method: 'DELETE'
 		});
 
-
 		// remove from front
 		const index = locations.findIndex((entry) => entry.id === item.id);
 		if (index !== -1) {
@@ -100,7 +99,7 @@
 		{#if locations.length > 0}
 			{#each locations as location}
 				<div class="flex items-center justify-between rounded-lg bg-surface-100/50 uppercase">
-					<a href="/admin/locations/{location.dbId}" class="block w-full px-5 py-3"
+					<a href="/admin/locations/{location.dbId}" class="block w-full px-5 py-3 text-white"
 						>{location.name}</a
 					>
 					<DeleteItem item={location} {removeItem} />

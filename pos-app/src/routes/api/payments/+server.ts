@@ -45,7 +45,7 @@ export const POST: RequestHandler = async ({ request }) => {
 	}
 
 	if (!(await db.query.orders.findFirst({ where: eq(orders.order_id, body.order_id) }))) {
-		return json({ error: 'payment ID does not exist' }, { status: 415 });
+		return json({ error: 'Order ID does not exist' }, { status: 415 });
 	}
 
 	await db.insert(payments).values({
@@ -95,7 +95,10 @@ export const QUERY: RequestHandler = async ({ url, request }) => {
 					)
 				);
 		} else {
-			result = await db.select().from(payments).where(eq(payments.payment_validity, PaymentValidity.Valid));
+			result = await db
+				.select()
+				.from(payments)
+				.where(eq(payments.payment_validity, PaymentValidity.Valid));
 		}
 
 		return json({ status: 'success', data: result });

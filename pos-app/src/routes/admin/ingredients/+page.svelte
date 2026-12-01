@@ -73,7 +73,6 @@
 			method: 'DELETE'
 		});
 
-
 		// remove from front
 		const index = ingredients.findIndex((entry) => entry.id === item.id);
 		if (index !== -1) {
@@ -112,7 +111,7 @@
 		{#if ingredients.length > 0}
 			{#each ingredients as ingredient}
 				<div class="flex items-center justify-between rounded-lg bg-surface-100/50 uppercase">
-					<a href="/admin/ingredients/{ingredient.dbId}" class="block w-full px-5 py-3"
+					<a href="/admin/ingredients/{ingredient.dbId}" class="block w-full px-5 py-3 text-white"
 						>{ingredient.name}</a
 					>
 					<DeleteItem item={ingredient} {removeItem} />
