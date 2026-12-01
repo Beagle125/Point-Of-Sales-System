@@ -2,6 +2,7 @@
 	import DeleteItem from '#lib/components/elements/DeleteItem.svelte';
 	import Filter from '#lib/components/elements/Filter.svelte';
 	import { Plus } from 'lucide-svelte';
+	import { onMount } from 'svelte';
 
 	interface Product {
 		product_id: number;
@@ -86,6 +87,10 @@
 			ingredients.splice(index, 1);
 		}
 	}
+
+	onMount(() => {
+		fetchProducts();
+	});
 
 	$effect(() => {
 		fetchIngredients(selectedProducts);
