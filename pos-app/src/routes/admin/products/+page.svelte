@@ -63,7 +63,6 @@
 		const result = await response.json();
 		if (requestId !== latestRequestId) return; // ignore stale responses
 
-
 		products = (result.data ?? []).map(
 			(entry: {
 				product_id: number;
@@ -76,9 +75,7 @@
 				name: entry.name,
 				unitPrice: entry.unit_price !== undefined ? String(entry.unit_price) : '0',
 				productValidity:
-					entry.product_validity === ProductStatus.Void
-						? ProductStatus.Void
-						: ProductStatus.Valid
+					entry.product_validity === ProductStatus.Void ? ProductStatus.Void : ProductStatus.Valid
 			})
 		);
 		return result;
@@ -88,7 +85,6 @@
 		const response = await fetch(`/api/products/${item.dbId}`, {
 			method: 'DELETE'
 		});
-
 
 		if (!response.ok) return;
 
@@ -135,7 +131,9 @@
 	<div class="mt-5 flex flex-col gap-1">
 		{#each products as product (product.id)}
 			<div class="flex items-center justify-between rounded-lg bg-surface-100/50 uppercase">
-				<a href="/admin/products/{product.dbId}" class="block w-full px-5 py-3">{product.name}</a>
+				<a href="/admin/products/{product.dbId}" class="block w-full px-5 py-3 text-white"
+					>{product.name}</a
+				>
 				<DeleteItem item={product} {removeItem} />
 			</div>
 		{/each}
