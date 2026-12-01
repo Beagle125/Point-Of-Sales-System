@@ -44,7 +44,6 @@
 					})
 				});
 				const result = await res.json();
-				console.log(result);
 
 				if (cancelled) return;
 
@@ -100,7 +99,6 @@
 			});
 
 			const result = await response.json();
-			console.log(result);
 
 			if (!response.ok) {
 				errorMessage = result?.error ?? result?.message ?? 'Failed to update ingredient.';

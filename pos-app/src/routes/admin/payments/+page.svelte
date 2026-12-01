@@ -25,7 +25,6 @@
 		if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
 
 		const result = await response.json();
-		console.log(result);
 
 		payments = (result.data ?? []).map(
 			(entry: {
@@ -52,7 +51,6 @@
 			method: 'DELETE'
 		});
 
-		console.log(await response.json());
 
 		const index = payments.findIndex((entry) => entry.id === item.id);
 		if (index !== -1) payments.splice(index, 1);

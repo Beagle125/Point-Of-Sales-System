@@ -63,7 +63,6 @@
 		const result = await response.json();
 		if (requestId !== latestRequestId) return; // ignore stale responses
 
-		console.log('selectedIngredients:', ingredientIds, 'products response:', result);
 
 		products = (result.data ?? []).map(
 			(entry: {
@@ -90,7 +89,6 @@
 			method: 'DELETE'
 		});
 
-		console.log(await response.json());
 
 		if (!response.ok) return;
 

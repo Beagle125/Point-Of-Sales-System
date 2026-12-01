@@ -8,7 +8,6 @@
 	import TransactionsSummary from '#lib/components/reports/TransactionsSummary.svelte';
 
 	let { data }: { data: PageData } = $props();
-	console.log(data)
 </script>
 
 <section class="relative flex flex-col items-center w-full h-full gap-[10vh]">
