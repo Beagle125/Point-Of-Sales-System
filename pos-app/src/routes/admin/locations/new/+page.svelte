@@ -1,72 +1,121 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { MoveLeft } from 'lucide-svelte';
+	import { ChevronRight, MoveLeft } from 'lucide-svelte';
 
-	let errorMessage = $state('');
+	let errorMessage = $state<string | null>(null);
+	let successMessage = $state<string | null>(null);
+	let isSubmitting = $state(false);
 
-	async function createLocation(event: SubmitEvent) {
+	function handleBack() {
+		goto('/admin/locations');
+	}
+
+	async function createLocation(event: SubmitEvent): Promise<boolean> {
 		event.preventDefault();
+		errorMessage = null;
+		successMessage = null;
+		isSubmitting = true;
 
-		const form = event.currentTarget as HTMLFormElement;
-		const data = new FormData(form);
+		try {
+			const form = event.currentTarget as HTMLFormElement;
+			const data = new FormData(form);
 
-		const payload = {
-			name: data.get('name'),
-			city: data.get('city'),
-			street: data.get('street')
-		};
+			const payload = {
+				name: String(data.get('name') ?? '').trim(),
+				city: String(data.get('city') ?? '').trim(),
+				street: String(data.get('street') ?? '').trim()
+			};
 
-		const response = await fetch('/api/locations', {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify(payload)
-		});
+			const response = await fetch('/api/locations', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(payload)
+			});
 
-		const result = await response.json();
+			const result = await response.json();
 
-		if (!response.ok) {
-			errorMessage = result.error;
+			if (!response.ok) {
+				errorMessage =
+					typeof result.error === 'string'
+						? result.error
+						: (result.message ?? 'Failed to create location.');
+				return false;
+			}
+
+			form.reset();
+			successMessage = 'Location created.';
+			return true;
+		} catch {
+			errorMessage = 'Network error while creating location.';
 			return false;
+		} finally {
+			isSubmitting = false;
 		}
-
-		form.reset();
-		return true;
 	}
 
 	async function handleSubmit(e: SubmitEvent) {
 		const isSuccess = await createLocation(e);
-		if (isSuccess) goto('/admin/locations');
+		if (isSuccess) await goto('/admin/locations');
 	}
 </script>
 
-<form class="flex h-full flex-col justify-between p-5" method="POST" onsubmit={handleSubmit}>
-	<div>
-		<div class="flex justify-between">
-			<h1 class="text-xl">New Location</h1>
-			<a href="../">
-				<MoveLeft class="cursor-pointer" />
-			</a>
-		</div>
-		<div class="mt-5 flex flex-col gap-3">
-			<div class="flex flex-col">
-				<label for="name" class="translate-y-0.5 text-sm">Name</label>
-				<input type="text" class="input" name="name" required />
-			</div>
-			<div class="flex flex-col">
-				<label for="city" class="translate-y-0.5 text-sm">City</label>
-				<input type="text" class="input" name="city" required />
-			</div>
-			<div class="flex flex-col">
-				<label for="street" class="translate-y-0.5 text-sm">Street</label>
-				<input type="text" class="input" name="street" required />
-			</div>
-		</div>
-		<p>{errorMessage}</p>
+<section
+	class="mx-auto max-w-lg space-y-4 card preset-outlined-surface-700-300 p-4 text-surface-50"
+>
+	<div class="flex items-center justify-between pb-3">
+		<button type="button" onclick={handleBack} class="btn preset-filled-surface-700-300">
+			<MoveLeft class="h-4 w-4" />
+			<span>Back</span>
+		</button>
+		<h1 class="text-xl font-medium">New Location</h1>
 	</div>
-	<button
-		type="submit"
-		class="preset-filled-success-600 btn flex cursor-pointer items-center rounded-full p-2 px-4 text-surface-50 uppercase outline-none"
-	>
-		Create
-	</button>
-</form>
+
+	{#if errorMessage}
+		<div
+			role="alert"
+			class="rounded-xl border border-error-300 bg-error-50 px-3 py-2 text-sm text-error-700"
+		>
+			{errorMessage}
+		</div>
+	{/if}
+
+	{#if successMessage}
+		<div
+			class="rounded-xl border border-success-300 bg-success-50 px-3 py-2 text-sm text-success-700"
+		>
+			{successMessage}
+		</div>
+	{/if}
+
+	<form method="POST" onsubmit={handleSubmit} class="space-y-4">
+		<div>
+			<label for="location-name" class="label">
+				<span class="label-text">Name</span>
+				<input id="location-name" name="name" type="text" required class="input" />
+			</label>
+		</div>
+
+		<div>
+			<label for="location-city" class="label">
+				<span class="label-text">City</span>
+				<input id="location-city" name="city" type="text" required class="input" />
+			</label>
+		</div>
+
+		<div>
+			<label for="location-street" class="label">
+				<span class="label-text">Street</span>
+				<input id="location-street" name="street" type="text" required class="input" />
+			</label>
+		</div>
+
+		<button
+			type="submit"
+			disabled={isSubmitting}
+			class="btn items-center gap-1.5 rounded preset-filled-primary-600-400 px-4 py-2 text-sm font-medium"
+		>
+			<span>{isSubmitting ? 'Creating...' : 'Create Location'}</span>
+			<ChevronRight class="h-4 w-4" />
+		</button>
+	</form>
+</section>

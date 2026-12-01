@@ -1,81 +1,135 @@
 <script lang="ts">
-	import { PaymentType } from '#lib/components/interfaces/Payment.ts';
 	import { goto } from '$app/navigation';
-	import { MoveLeft } from 'lucide-svelte';
+	import { PaymentType } from '#lib/components/interfaces/Payment.ts';
+	import { ChevronRight, MoveLeft } from 'lucide-svelte';
 
-	let errorMessage = $state('');
+	let errorMessage = $state<string | null>(null);
+	let successMessage = $state<string | null>(null);
+	let isSubmitting = $state(false);
 
-	async function createPayment(event: SubmitEvent) {
+	function handleBack() {
+		goto('/admin/locations');
+	}
+
+	async function createPayment(event: SubmitEvent): Promise<boolean> {
 		event.preventDefault();
-		errorMessage = '';
+		errorMessage = null;
+		successMessage = null;
+		isSubmitting = true;
 
-		const form = event.currentTarget as HTMLFormElement;
-		const data = new FormData(form);
+		try {
+			const form = event.currentTarget as HTMLFormElement;
+			const data = new FormData(form);
 
-		const payload = {
-			order_id: Number(data.get('order_id')),
-			amount: String(data.get('amount') ?? '').trim(),
-			transaction_type: String(data.get('transaction_type') ?? '')
-		};
+			const payload = {
+				order_id: Number(data.get('order_id')),
+				amount: String(data.get('amount') ?? '').trim(),
+				transaction_type: String(data.get('transaction_type') ?? '')
+			};
 
-		const response = await fetch('/api/payments', {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify(payload)
-		});
+			const response = await fetch('/api/payments', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(payload)
+			});
 
-		const result = await response.json();
-		console.log(result);
+			const result = await response.json();
+			console.log(result);
 
-		if (!response.ok) {
-			errorMessage = result.error;
+			if (!response.ok) {
+				errorMessage =
+					typeof result.error === 'string'
+						? result.error
+						: (result.message ?? 'Failed to create payment.');
+				return false;
+			}
+
+			form.reset();
+			successMessage = 'Payment created.';
+			return true;
+		} catch {
+			errorMessage = 'Network error while creating payment.';
 			return false;
+		} finally {
+			isSubmitting = false;
 		}
-
-		form.reset();
-		return true;
 	}
 
 	async function handleSubmit(e: SubmitEvent) {
 		const isSuccess = await createPayment(e);
-		if (isSuccess) goto('/admin/locations');
+		if (isSuccess) await goto('/admin/payments');
 	}
 </script>
 
-<form class="flex h-full flex-col justify-between p-5" method="POST" onsubmit={handleSubmit}>
-	<div>
-		<div class="flex justify-between">
-			<h1 class="text-xl">New Payment</h1>
-			<a href="../">
-				<MoveLeft class="cursor-pointer" />
-			</a>
+<section
+	class="mx-auto max-w-lg space-y-4 card preset-outlined-surface-700-300 p-4 text-surface-50"
+>
+	<div class="flex items-center justify-between pb-3">
+		<button type="button" onclick={handleBack} class="btn preset-filled-surface-700-300">
+			<MoveLeft class="h-4 w-4" />
+			<span>Back</span>
+		</button>
+		<h1 class="text-xl font-medium">New Payment</h1>
+	</div>
+
+	{#if errorMessage}
+		<div
+			role="alert"
+			class="rounded-xl border border-error-300 bg-error-50 px-3 py-2 text-sm text-error-700"
+		>
+			{errorMessage}
 		</div>
-		<div class="mt-5 flex flex-col gap-3">
-			<div class="flex flex-col">
-				<label for="order_id" class="translate-y-0.5 text-sm">Order ID</label>
-				<input id="order_id" type="number" class="input" name="order_id" required />
-			</div>
-			<div class="flex flex-col">
-				<label for="amount" class="translate-y-0.5 text-sm">Amount</label>
-				<input id="amount" type="number" step="0.01" class="input" name="amount" required />
-			</div>
-			<div class="flex flex-col">
-				<label for="transaction_type" class="translate-y-0.5 text-sm">Transaction Type</label>
-				<select name="transaction_type" id="transaction_type" class="select" required>
+	{/if}
+
+	{#if successMessage}
+		<div
+			class="rounded-xl border border-success-300 bg-success-50 px-3 py-2 text-sm text-success-700"
+		>
+			{successMessage}
+		</div>
+	{/if}
+
+	<form method="POST" onsubmit={handleSubmit} class="space-y-4">
+		<div>
+			<label for="order_id" class="label">
+				<span class="label-text">Order ID</span>
+				<input id="order_id" name="order_id" type="number" required class="input" />
+			</label>
+		</div>
+
+		<div>
+			<label for="amount" class="label">
+				<span class="label-text">Amount</span>
+				<input
+					id="amount"
+					name="amount"
+					type="number"
+					step="0.01"
+					inputmode="decimal"
+					required
+					class="input"
+				/>
+			</label>
+		</div>
+
+		<div>
+			<label for="transaction_type" class="label">
+				<span class="label-text">Transaction Type</span>
+				<select id="transaction_type" name="transaction_type" required class="select">
 					{#each Object.values(PaymentType) as type}
 						<option value={type}>{type}</option>
 					{/each}
 				</select>
-			</div>
+			</label>
 		</div>
-		{#if errorMessage}
-			<p class="mt-3 text-sm text-red-500">{errorMessage}</p>
-		{/if}
-	</div>
-	<button
-		type="submit"
-		class="preset-filled-success-600 btn flex cursor-pointer items-center rounded-full p-2 px-4 text-surface-50 uppercase outline-none"
-	>
-		Create
-	</button>
-</form>
+
+		<button
+			type="submit"
+			disabled={isSubmitting}
+			class="btn items-center gap-1.5 rounded preset-filled-primary-600-400 px-4 py-2 text-sm font-medium"
+		>
+			<span>{isSubmitting ? 'Creating...' : 'Create Payment'}</span>
+			<ChevronRight class="h-4 w-4" />
+		</button>
+	</form>
+</section>

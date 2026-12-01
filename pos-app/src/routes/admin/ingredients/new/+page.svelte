@@ -1,66 +1,102 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { MoveLeft } from 'lucide-svelte';
+	import { ChevronRight, MoveLeft } from 'lucide-svelte';
 
-	let errorMessage = $state('');
+	let errorMessage = $state<string | null>(null);
+	let successMessage = $state<string | null>(null);
+	let isSubmitting = $state(false);
 
-	async function createIngredient(event: SubmitEvent) {
+	function handleBack() {
+		goto('/admin/ingredients');
+	}
+
+	async function createIngredient(event: SubmitEvent): Promise<boolean> {
 		event.preventDefault();
+		errorMessage = null;
+		successMessage = null;
+		isSubmitting = true;
 
-		const form = event.currentTarget as HTMLFormElement;
-		const data = new FormData(form);
+		try {
+			const form = event.currentTarget as HTMLFormElement;
+			const data = new FormData(form);
+			const name = String(data.get('name') ?? '').trim();
 
-		const response = await fetch('/api/ingredients', {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({
-				name: data.get('name')
-			})
-		});
+			const response = await fetch('/api/ingredients', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ name })
+			});
 
-		const result = await response.json();
+			const result = await response.json();
 
-		if (!response.ok) {
-			errorMessage = result.error;
+			if (!response.ok) {
+				errorMessage =
+					typeof result.error === 'string'
+						? result.error
+						: (result.message ?? 'Failed to create ingredient.');
+				return false;
+			}
+
+			form.reset();
+			successMessage = 'Ingredient created.';
+			return true;
+		} catch {
+			errorMessage = 'Network error while creating ingredient.';
 			return false;
+		} finally {
+			isSubmitting = false;
 		}
-
-		form.reset();
-
-		return true;
 	}
 
 	async function handleSubmit(e: SubmitEvent) {
 		const isSuccess = await createIngredient(e);
-
-		if (isSuccess) goto('/admin/ingredients');
+		if (isSuccess) await goto('/admin/ingredients');
 	}
 </script>
 
-<form class="flex h-full flex-col justify-between p-5" method="POST" onsubmit={handleSubmit}>
-	<div>
-		<div class="flex justify-between">
-			<h1 class="text-xl">New Ingredient</h1>
-			<a href="/admin/ingredients">
-				<MoveLeft class="cursor-pointer" />
-			</a>
-		</div>
-		<div class="mt-5 flex flex-col gap-3">
-			<div class="flex flex-col">
-				<label for="name" class="translate-y-0.5 text-sm">Name</label>
-				<input
-					type="text"
-					class="w-[20vw] rounded-sm bg-gray-200 px-2 py-1 outline-none"
-					name="name"
-					required
-				/>
-				<p class="text-red-500">{errorMessage}</p>
-			</div>
-		</div>
+<section
+	class="mx-auto max-w-lg space-y-4 card preset-outlined-surface-700-300 p-4 text-surface-50"
+>
+	<div class="flex items-center justify-between pb-3">
+		<button type="button" onclick={handleBack} class="btn preset-filled-surface-700-300">
+			<MoveLeft class="h-4 w-4" />
+			<span>Back</span>
+		</button>
+		<h1 class="text-xl font-medium">New Ingredient</h1>
 	</div>
-	<button
-		class="flex inline-block cursor-pointer items-center rounded-full bg-green-600 p-2 px-4 text-white uppercase outline-none"
-	>
-		Create</button
-	>
-</form>
+
+	{#if errorMessage}
+		<div
+			role="alert"
+			class="rounded-xl border border-error-300 bg-error-50 px-3 py-2 text-sm text-error-700"
+		>
+			{errorMessage}
+		</div>
+	{/if}
+
+	{#if successMessage}
+		<div
+			class="rounded-xl border border-success-300 bg-success-50 px-3 py-2 text-sm text-success-700"
+		>
+			{successMessage}
+		</div>
+	{/if}
+
+	<form method="POST" onsubmit={handleSubmit} class="space-y-4">
+		<div>
+			<label for="ingredient-name" class="label">
+				<span class="label-text">Name</span>
+				<input id="ingredient-name" name="name" type="text" required class="input" />
+			</label>
+		</div>
+
+		<button
+			type="submit"
+			disabled={isSubmitting}
+			class="btn items-center gap-1.5 rounded preset-filled-primary-600-400 px-4 py-2 text-sm font-medium"
+		>
+			<span>{isSubmitting ? 'Creating...' : 'Create Ingredient'}</span>
+			<ChevronRight class="h-4 w-4" />
+		</button>
+	</form>
+</section>
