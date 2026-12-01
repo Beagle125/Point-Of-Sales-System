@@ -12,6 +12,7 @@ enum PaymentValidity {
 interface Payment {
 	dbId: number;
 	id: string;
+	order_id: number;
 	type: PaymentType;
 	amount: number;
 	validity: PaymentValidity;
