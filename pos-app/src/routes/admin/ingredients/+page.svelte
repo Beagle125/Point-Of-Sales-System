@@ -1,19 +1,10 @@
 <script lang="ts">
 	import DeleteItem from '#lib/components/elements/DeleteItem.svelte';
 	import Filter from '#lib/components/elements/Filter.svelte';
+	import type { Ingredient } from '#lib/components/interfaces/Ingredient.ts';
+	import type { Product } from '#lib/components/interfaces/Product.ts';
 	import { Plus } from 'lucide-svelte';
 	import { onMount } from 'svelte';
-
-	interface Product {
-		product_id: number;
-		name: string;
-	}
-
-	interface Ingredient {
-		dbId: number;
-		id: string;
-		name: string;
-	}
 
 	let ingredients = $state<Ingredient[]>([]);
 	let product_list = $state<Product[]>([]);
@@ -33,7 +24,11 @@
 		if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
 
 		const result = await response.json();
-		product_list = result.data;
+		product_list = (result.data ?? []).map((entry: any) => ({
+			dbId: Number(entry.product_id),
+			id: crypto.randomUUID(),
+			name: String(entry.name)
+		}));
 
 		return result;
 	}
@@ -109,7 +104,7 @@
 		<Filter>
 			{#each product_list as product}
 				<div>
-					<input type="checkbox" bind:group={selectedProducts} value={product.product_id} />
+					<input type="checkbox" bind:group={selectedProducts} value={product.dbId} />
 					{product.name}
 				</div>
 			{/each}
