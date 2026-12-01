@@ -60,7 +60,7 @@
 			</div>
 
 			<div class="flex flex-1 flex-row gap-1">
-				<AddPayment {addPayment} disabled={payments.length > 0 ? true : false} />
+				<AddPayment {addPayment} />
 				<button
 					disabled={!(cart.length > 0)}
 					onclick={newOrder}

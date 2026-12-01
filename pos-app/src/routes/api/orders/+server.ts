@@ -16,12 +16,16 @@ export const POST: RequestHandler = async ({ request }) => {
 		product_id: number;
 		quantity: number;
 	}
+	
+	interface Payments {
+		payment_amount?: string;
+		transaction_type?: PaymentType;
+	}
 
 	interface MyData {
 		location_id: number;
 		product_arr: ProductRecord[];
-		payment_amount?: string;
-		transaction_type?: PaymentType;
+		payment_arr: Payments[];
 	}
 
 	const schema: JSONSchemaType<MyData> = {
@@ -30,17 +34,31 @@ export const POST: RequestHandler = async ({ request }) => {
 			location_id: { type: 'number' },
 			product_arr: {
 				type: 'array',
+				minItems: 1,
 				items: {
 					type: 'object',
-					properties: { product_id: { type: 'number' }, quantity: { type: 'number' } },
+					properties: {
+						product_id: { type: 'number' },
+						quantity: { type: 'number' }
+					},
 					required: ['product_id', 'quantity'],
 					additionalProperties: false
 				}
 			},
-			payment_amount: { type: 'string', pattern: '^-?\\d+(\\.\\d+)?$', nullable: true },
-			transaction_type: { type: 'string', pattern: '^(?!\\s*$).+', nullable: true }
+			payment_arr: {
+				type: 'array',
+				items: {
+					type: 'object',
+					properties: {
+						payment_amount: { type: 'string', pattern: '^-?\\d+(\\.\\d+)?$' },
+						transaction_type: { type: 'string', pattern: '^(?!\\s*$).+' }
+					},
+					required: [],
+					additionalProperties: false
+				}
+			}
 		},
-		required: ['location_id', 'product_arr'],
+		required: ['location_id', 'product_arr', 'payment_arr'],
 		additionalProperties: false
 	};
 
@@ -97,13 +115,18 @@ export const POST: RequestHandler = async ({ request }) => {
 		}))
 	);
 
-	if (body.payment_amount && body.transaction_type) {
-		await db.insert(payments).values({
+	const validPayments = body.payment_arr.filter(
+		(p): p is { payment_amount: string; transaction_type: PaymentType } =>
+			p !== null && p.payment_amount !== null && p.transaction_type !== null
+	);
+
+	if (body.payment_arr.length > 0) {
+		await db.insert(payments).values(validPayments.map((payment) => ({
 			order_id: created.order_id,
-			amount: body.payment_amount,
-			transaction_type: body.transaction_type,
+			amount: payment.payment_amount,
+			transaction_type: payment.transaction_type,
 			payment_validity: PaymentValidity.Valid
-		});
+		})));
 	}
 
 	return json({ success: true }, { status: 201 });

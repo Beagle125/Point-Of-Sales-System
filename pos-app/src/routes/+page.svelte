@@ -17,11 +17,15 @@
 		quantity: number;
 	}
 
+	interface PaymentsPayload {
+		payment_amount?: string;
+		transaction_type?: PaymentType;
+	}
+
 	interface OrderPayload {
 		location_id: number;
 		product_arr: ProductRecord[];
-		payment_amount?: string;
-		transaction_type?: PaymentType;
+		payment_arr: Array<PaymentsPayload>
 	}
 
 	let cart: Array<Item> = $state([]);
@@ -67,12 +71,10 @@
 				product_id: Number(item.dbId) || 0,
 				quantity: item.quantity ?? 1
 			})),
-			...(payments[0]
-				? {
-						payment_amount: String(payments[0].amount),
-						transaction_type: payments[0].type
-					}
-				: {})
+			payment_arr: payments.map((item) => ({
+				payment_amount: item.amount != null ? String(item.amount) : undefined,
+				transaction_type: item.type
+			}))
 		};
 
 		isSubmitting = true;
