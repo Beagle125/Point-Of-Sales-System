@@ -100,9 +100,9 @@
 		</Filter>
 	</div>
 	<div class="mt-5 flex flex-col gap-1">
-		{#each payments as payment}
+		{#each payments as payment (payment.dbId)}
 			<div class="flex items-center justify-between rounded-lg bg-surface-100/50 uppercase">
-				<a href="/admin/payments/{payment.dbId}" class="block w-full px-5 py-3">{payment.amount}</a>
+				<a href="/admin/payments/{payment.dbId}" class="block w-full px-5 py-3">Payment #{payment.dbId}</a>
 				<DeleteItem item={payment} {removeItem} />
 			</div>
 		{/each}

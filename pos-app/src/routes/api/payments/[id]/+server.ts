@@ -88,3 +88,26 @@ export const PUT: RequestHandler = async ({ params, request }) => {
 
 	return json({ success: true }, { status: 201 });
 };
+
+export const GET: RequestHandler = async ({ params }) => {
+	const paymentId = Number(params.id);
+	const payment = await db.query.payments.findFirst({
+		where: and(
+			eq(payments.payment_id, paymentId),
+			eq(payments.payment_validity, PaymentValidity.Valid)
+		),
+		columns: {
+			payment_id: true,
+			order_id: true,
+			amount: true,
+			transaction_type: true,
+			payment_validity: true
+		}
+	});
+
+	if (!payment) {
+		return json({ error: 'Payment not found or has been voided.' }, { status: 404 });
+	}
+
+	return json({ data: payment });
+};
