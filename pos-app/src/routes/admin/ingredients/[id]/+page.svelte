@@ -1,167 +1,174 @@
 <script lang="ts">
-	import DeleteButton from '#lib/components/elements/DeleteButton.svelte';
-	import SaveButton from '#lib/components/elements/SaveButton.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { MoveLeft } from 'lucide-svelte';
+	import { ChevronRight, MoveLeft } from 'lucide-svelte';
 
-	interface Ingredient {
+	interface IngredientData {
 		ingredient_id: number;
 		name: string;
 	}
 
-	let ingredient = $state<Ingredient>({
-		ingredient_id: 0,
-		name: ''
-	});
-
-	let isSaving = $state(false);
-	let statusMessage = $state('');
-	let errorMessage = $state('');
+	let name = $state('');
+	let isLoading = $state(true);
+	let isSubmitting = $state(false);
+	let errorMessage = $state<string | null>(null);
+	let successMessage = $state<string | null>(null);
 
 	const ingredientId = $derived(Number(page.params.id));
 
-	async function getIngredient(id: number) {
-		if (!id) return;
-
-		errorMessage = '';
-		statusMessage = '';
-
-		const response = await fetch(`/api/ingredients`, {
-			method: 'QUERY',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({
-				products: []
-			})
-		});
-
-		const result = await response.json();
-		console.log(result);
-
-		if (!response.ok) {
-			// bad stuff here...
-			return;
-		}
-
-		const list = Array.isArray(result.data) ? result.data : [];
-		const matched = list
-			.map((item: any) => item.ingredients ?? item)
-			.find((item: any) => Number(item?.ingredient_id) === id);
-
-		ingredient = {
-			ingredient_id: Number(matched?.ingredient_id ?? id),
-			name: matched?.name ?? ''
-		};
-	}
-
-	async function createIngredient(event: SubmitEvent) {
-		event.preventDefault();
-
-		const form = event.currentTarget as HTMLFormElement;
-		const data = new FormData(form);
-
-		const response = await fetch('/api/ingredients', {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({
-				name: data.get('name')
-			})
-		});
-
-		const result = await response.json();
-		console.log(result);
-
-		if (!response.ok) {
-			// Show bad stuff here...
-			return;
-		}
-
-		form.reset();
-	}
-
-	async function deleteIngredient() {
-		if (!ingredientId) return;
-
-		errorMessage = '';
-		statusMessage = '';
-
-		const response = await fetch(`/api/ingredients/${ingredientId}`, {
-			method: 'DELETE'
-		});
-
-		const result = await response.json();
-		console.log(result);
-
-		if (!response.ok) {
-			// Show bad stuff here...
-			return;
-		}
-
+	function handleBack() {
 		goto('/admin/ingredients');
 	}
 
-	async function updateIngredient(event: SubmitEvent) {
-		event.preventDefault();
-		if (!ingredientId || isSaving) return;
+	$effect(() => {
+		const id = ingredientId;
+		let cancelled = false;
 
-		isSaving = true;
-		errorMessage = '';
-		statusMessage = '';
-
-		const response = await fetch(`/api/ingredients/${ingredientId}`, {
-			method: 'PUT',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({
-				name: ingredient.name
-			})
-		});
-
-		const result = await response.json();
-		console.log(result);
-
-		isSaving = false;
-
-		if (!response.ok) {
-			// Show bad stuff here...
+		if (!id) {
+			isLoading = false;
+			errorMessage = 'Missing ingredient ID.';
 			return;
 		}
 
-		statusMessage = 'Ingredient updated.';
-	}
+		async function loadInitialIngredient() {
+			isLoading = true;
+			errorMessage = null;
+			successMessage = null;
 
-	$effect(() => {
-		getIngredient(ingredientId);
+			try {
+				const res = await fetch('/api/ingredients', {
+					method: 'QUERY',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({
+						products: []
+					})
+				});
+				const result = await res.json();
+				console.log(result);
+
+				if (cancelled) return;
+
+				if (!res.ok) {
+					errorMessage = result?.error ?? 'Failed to load ingredient.';
+					return;
+				}
+
+				const list = Array.isArray(result.data) ? result.data : [];
+				const matched: IngredientData | undefined = list
+					.map((item: any) => item.ingredients ?? item)
+					.find((item: any) => Number(item?.ingredient_id) === id);
+
+				if (!matched) {
+					errorMessage = 'Ingredient not found.';
+					return;
+				}
+
+				name = matched.name ?? '';
+			} catch {
+				if (!cancelled) {
+					errorMessage = 'Network error while loading ingredient.';
+				}
+			} finally {
+				if (!cancelled) {
+					isLoading = false;
+				}
+			}
+		}
+
+		loadInitialIngredient();
+
+		return () => {
+			cancelled = true;
+		};
 	});
+
+	async function updateIngredient(event: SubmitEvent) {
+		event.preventDefault();
+		if (!ingredientId || isSubmitting) return;
+
+		errorMessage = null;
+		successMessage = null;
+		isSubmitting = true;
+
+		try {
+			const response = await fetch(`/api/ingredients/${ingredientId}`, {
+				method: 'PUT',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					name: name.trim()
+				})
+			});
+
+			const result = await response.json();
+			console.log(result);
+
+			if (!response.ok) {
+				errorMessage = result?.error ?? result?.message ?? 'Failed to update ingredient.';
+				return;
+			}
+
+			name = name.trim();
+			successMessage = 'Ingredient updated.';
+		} catch {
+			errorMessage = 'Network error while updating ingredient.';
+		} finally {
+			isSubmitting = false;
+		}
+	}
 </script>
 
-<form class="flex h-full flex-col justify-between p-5" onsubmit={updateIngredient}>
-	<div>
-		<div class="flex justify-between">
-			<h1 class="text-xl">{ingredient.name}</h1>
-			<a href="/admin/locations">
-				<MoveLeft class="cursor-pointer" />
-			</a>
+<section
+	class="mx-auto max-w-lg space-y-4 card preset-outlined-surface-700-300 p-4 text-surface-50"
+>
+	<div class="flex items-center justify-between pb-3">
+		<button type="button" onclick={handleBack} class="btn preset-filled-surface-700-300">
+			<MoveLeft class="h-4 w-4" />
+			<span>Back</span>
+		</button>
+	</div>
+
+	{#if errorMessage}
+		<div
+			role="alert"
+			class="rounded-xl border border-error-300 bg-error-50 px-3 py-2 text-sm text-error-700"
+		>
+			{errorMessage}
 		</div>
-		<div class="mt-5 flex flex-col gap-3">
-			<div class="flex flex-col">
-				<label for="name" class="translate-y-0.5 text-sm">Name</label>
-				<input
-					type="text"
-					class="w-[20vw] rounded-sm bg-gray-200 px-2 py-1 outline-none"
-					name="name"
-					bind:value={ingredient.name}
-					required
-				/>
-				{#if errorMessage}
-					<p class="text-sm text-red-500">{errorMessage}</p>
-				{:else if statusMessage}
-					<p class="text-sm text-green-600">{statusMessage}</p>
-				{/if}
+	{/if}
+
+	{#if successMessage}
+		<div
+			class="rounded-xl border border-success-300 bg-success-50 px-3 py-2 text-sm text-success-700"
+		>
+			{successMessage}
+		</div>
+	{/if}
+
+	{#if isLoading}
+		<p class="text-sm text-surface-300">Loading ingredient...</p>
+	{:else}
+		<form onsubmit={updateIngredient} class="space-y-4">
+			<div>
+				<label for="ingredient-name" class="label">
+					<span class="label-text">Ingredient Name</span>
+					<input
+						id="ingredient-name"
+						name="name"
+						type="text"
+						required
+						bind:value={name}
+						class="input"
+					/>
+				</label>
 			</div>
-		</div>
-	</div>
-	<div>
-		<DeleteButton ondelete={deleteIngredient} />
-		<SaveButton {isSaving} />
-	</div>
-</form>
+			<button
+				type="submit"
+				disabled={isSubmitting}
+				class="btn items-center gap-1.5 rounded preset-filled-primary-600-400 px-4 py-2 text-sm font-medium"
+			>
+				<span>{isSubmitting ? 'Saving...' : 'Save Changes'}</span>
+				<ChevronRight class="h-4 w-4" />
+			</button>
+		</form>
+	{/if}
+</section>
