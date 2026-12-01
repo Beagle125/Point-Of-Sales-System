@@ -104,3 +104,30 @@ export const PUT: RequestHandler = async ({ params, request }) => {
 
 	return json({ success: true }, { status: 201 });
 };
+
+export const GET: RequestHandler = async ({ params }) => {
+	const productId = Number(params.id);
+	if (!Number.isInteger(productId) || productId <= 0) {
+		return json({ error: 'Invalid product ID.' }, { status: 400 });
+	}
+
+	const product = await db.query.products.findFirst({
+		where: and(eq(products.product_id, productId), eq(products.product_validity, 'valid'))
+	});
+
+	if (!product) {
+		return json({ error: 'Product not found or was deleted.' }, { status: 404 });
+	}
+
+	const linkedIngredients = await db
+		.select({ ingredient_id: product_ingredients.ingredient_id })
+		.from(product_ingredients)
+		.where(eq(product_ingredients.product_id, productId));
+
+	return json({
+		data: {
+			...product,
+			ingredients: linkedIngredients.map((row) => row.ingredient_id)
+		}
+	});
+};

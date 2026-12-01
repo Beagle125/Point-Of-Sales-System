@@ -5,6 +5,7 @@ import type { RequestHandler } from '@sveltejs/kit';
 import { json } from '@sveltejs/kit';
 import Ajv from 'ajv';
 import type { JSONSchemaType } from 'ajv';
+import { countDistinct } from 'drizzle-orm';
 import { eq, and, inArray } from 'drizzle-orm';
 
 export const POST: RequestHandler = async ({ request }) => {
@@ -49,7 +50,12 @@ export const POST: RequestHandler = async ({ request }) => {
 	}
 
 	// validate if a product already has the same name
-	if (await db.query.products.findFirst({ where: eq(products.name, body.name) })) {
+	if (await db.query.products.findFirst({ where: (
+		and(
+			eq(products.name, body.name),
+			eq(products.product_validity, 'valid')
+		)
+	) })) {
 		return json({ error: 'Product name already exists' }, { status: 415 });
 	}
 
@@ -93,31 +99,48 @@ export const QUERY: RequestHandler = async ({ url, request }) => {
 
 		const validate = ajv.compile(schema);
 		let result;
-		body = await request.json();
+		const rawBody = await request.text();
+		body = rawBody ? JSON.parse(rawBody) : {};
 
 		// ajv validation
 		if (!validate(body)) {
 			return json({ error: validate.errors }, { status: 415 });
 		}
 
-		if (body.ingredients && body.ingredients?.length > 0) {
-			let ingredient_arr: number[] = body.ingredients;
+		if (body.ingredients && body.ingredients.length > 0) {
+			const uniqueIngredientIds = Array.from(new Set(body.ingredients));
 			result = await db
-				.select()
+				.select({
+					product_id: products.product_id,
+					name: products.name,
+					unit_price: products.unit_price,
+					product_validity: products.product_validity
+				})
 				.from(products)
-				.leftJoin(product_ingredients, eq(products.product_id, product_ingredients.product_id))
+				.innerJoin(product_ingredients, eq(products.product_id, product_ingredients.product_id))
 				.where(
 					and(
-						inArray(product_ingredients.ingredient_id, ingredient_arr),
+						inArray(product_ingredients.ingredient_id, uniqueIngredientIds),
 						eq(products.product_validity, 'valid')
 					)
-				);
+				)
+				.groupBy(products.product_id)
+				.having(eq(countDistinct(product_ingredients.ingredient_id), uniqueIngredientIds.length));
 		} else {
-			result = await db.select().from(products).where(eq(products.product_validity, 'valid'));
+			result = await db
+				.select({
+					product_id: products.product_id,
+					name: products.name,
+					unit_price: products.unit_price,
+					product_validity: products.product_validity
+				})
+				.from(products)
+				.where(eq(products.product_validity, 'valid'));
 		}
 
 		return json({ status: 'success', data: result });
 	} catch (error) {
+		console.log(error)
 		return json({ status: 'error', message: 'failed to get the products' }, { status: 500 });
 	}
 };

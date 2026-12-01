@@ -82,3 +82,21 @@ export const PUT: RequestHandler = async ({ params, request }) => {
 
 	return json({ success: true }, { status: 201 });
 };
+
+export const GET: RequestHandler = async ({ params }) => {
+	const locationId = Number(params.id);
+
+	if (!Number.isInteger(locationId) || locationId <= 0) {
+		return json({ error: 'Invalid location ID.' }, { status: 400 });
+	}
+
+	const location = await db.query.locations.findFirst({
+		where: and(eq(locations.location_id, locationId), eq(locations.location_validity, 'valid'))
+	});
+
+	if (!location) {
+		return json({ error: 'Location id not found or was deleted.' }, { status: 404 });
+	}
+
+	return json({ status: 'success', data: location });
+};

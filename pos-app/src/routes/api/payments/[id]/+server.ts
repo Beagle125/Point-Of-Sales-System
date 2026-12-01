@@ -1,3 +1,4 @@
+import { PaymentValidity, type PaymentType } from '#lib/components/interfaces/Payment.ts';
 import { db } from '#lib/server/db/index.ts';
 import { payments } from '#lib/server/db/schema.ts';
 
@@ -14,7 +15,7 @@ export const DELETE: RequestHandler = async ({ params }) => {
 	}
 
 	const payment = await db.query.payments.findFirst({
-		where: and(eq(payments.payment_id, paymentId), eq(payments.payment_validity, 'valid')),
+		where: and(eq(payments.payment_id, paymentId), eq(payments.payment_validity, PaymentValidity.Valid)),
 		columns: { payment_id: true }
 	});
 
@@ -24,7 +25,7 @@ export const DELETE: RequestHandler = async ({ params }) => {
 
 	await db
 		.update(payments)
-		.set({ payment_validity: 'void' })
+		.set({ payment_validity: PaymentValidity.Void })
 		.where(eq(payments.payment_id, paymentId));
 	return json({ success: true });
 };
@@ -33,7 +34,7 @@ export const PUT: RequestHandler = async ({ params, request }) => {
 	const paymentId = Number(params.id);
 	if (
 		!(await db.query.payments.findFirst({
-			where: and(eq(payments.payment_id, paymentId), eq(payments.payment_validity, 'valid')),
+			where: and(eq(payments.payment_id, paymentId), eq(payments.payment_validity, PaymentValidity.Valid)),
 			columns: { payment_id: true }
 		}))
 	) {
@@ -44,15 +45,9 @@ export const PUT: RequestHandler = async ({ params, request }) => {
 
 	const ajv = new Ajv();
 
-	enum TransactionType {
-		EWALLET = 'e-wallet',
-		CASH = 'cash',
-		CARD = 'card'
-	}
-
 	interface MyData {
 		amount: string;
-		transaction_type: TransactionType;
+		transaction_type: PaymentType;
 	}
 
 	const schema: JSONSchemaType<MyData> = {
@@ -80,7 +75,7 @@ export const PUT: RequestHandler = async ({ params, request }) => {
 
 	if (
 		!(await db.query.payments.findFirst({
-			where: and(eq(payments.payment_id, paymentId), eq(payments.payment_validity, 'valid')),
+			where: and(eq(payments.payment_id, paymentId), eq(payments.payment_validity, PaymentValidity.Valid)),
 			columns: { payment_id: true }
 		}))
 	) {
@@ -92,4 +87,27 @@ export const PUT: RequestHandler = async ({ params, request }) => {
 	await db.update(payments).set({ amount: body.amount, transaction_type: body.transaction_type });
 
 	return json({ success: true }, { status: 201 });
+};
+
+export const GET: RequestHandler = async ({ params }) => {
+	const paymentId = Number(params.id);
+	const payment = await db.query.payments.findFirst({
+		where: and(
+			eq(payments.payment_id, paymentId),
+			eq(payments.payment_validity, PaymentValidity.Valid)
+		),
+		columns: {
+			payment_id: true,
+			order_id: true,
+			amount: true,
+			transaction_type: true,
+			payment_validity: true
+		}
+	});
+
+	if (!payment) {
+		return json({ error: 'Payment not found or has been voided.' }, { status: 404 });
+	}
+
+	return json({ data: payment });
 };
