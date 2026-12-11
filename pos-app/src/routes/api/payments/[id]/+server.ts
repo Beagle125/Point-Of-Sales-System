@@ -15,7 +15,10 @@ export const DELETE: RequestHandler = async ({ params }) => {
 	}
 
 	const payment = await db.query.payments.findFirst({
-		where: and(eq(payments.payment_id, paymentId), eq(payments.payment_validity, PaymentValidity.Valid)),
+		where: and(
+			eq(payments.payment_id, paymentId),
+			eq(payments.payment_validity, PaymentValidity.Valid)
+		),
 		columns: { payment_id: true }
 	});
 
@@ -34,7 +37,10 @@ export const PUT: RequestHandler = async ({ params, request }) => {
 	const paymentId = Number(params.id);
 	if (
 		!(await db.query.payments.findFirst({
-			where: and(eq(payments.payment_id, paymentId), eq(payments.payment_validity, PaymentValidity.Valid)),
+			where: and(
+				eq(payments.payment_id, paymentId),
+				eq(payments.payment_validity, PaymentValidity.Valid)
+			),
 			columns: { payment_id: true }
 		}))
 	) {
@@ -75,7 +81,10 @@ export const PUT: RequestHandler = async ({ params, request }) => {
 
 	if (
 		!(await db.query.payments.findFirst({
-			where: and(eq(payments.payment_id, paymentId), eq(payments.payment_validity, PaymentValidity.Valid)),
+			where: and(
+				eq(payments.payment_id, paymentId),
+				eq(payments.payment_validity, PaymentValidity.Valid)
+			),
 			columns: { payment_id: true }
 		}))
 	) {
@@ -84,7 +93,10 @@ export const PUT: RequestHandler = async ({ params, request }) => {
 
 	// update the product
 
-	await db.update(payments).set({ amount: body.amount, transaction_type: body.transaction_type });
+	await db
+		.update(payments)
+		.set({ amount: body.amount, transaction_type: body.transaction_type })
+		.where(eq(payments.payment_id, paymentId));
 
 	return json({ success: true }, { status: 201 });
 };

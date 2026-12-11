@@ -3,29 +3,29 @@
 	import { goto } from '$app/navigation';
 	import { ChevronRight, MoveLeft } from 'lucide-svelte';
 
-	type TransactionType = 'ewallet' | 'cash' | 'card';
+	type TransactionType = 'e-wallet' | 'cash' | 'card';
 
 	interface PaymentData {
 		payment_id: number;
 		order_id: number;
-		amount: string | number;
-		transaction_type: TransactionType | 'e-wallet';
+		amount: string;
+		transaction_type: TransactionType | 'ewallet';
 	}
 
-	let paymentId = page.params.id
+	let paymentId = page.params.id;
 
-	let amount = $state('');
-	let transactionType = $state<TransactionType>('ewallet');
+	let amount = $state<string>('');
+	let transactionType = $state<TransactionType>('e-wallet');
 	let isLoading = $state(true);
 	let isSubmitting = $state(false);
 	let errorMessage = $state<string | null>(null);
 	let successMessage = $state<string | null>(null);
 
 	function normalizeTransactionType(value?: string): TransactionType {
-		if (value === 'e-wallet' || value === 'ewallet') return 'ewallet';
+		if (value === 'e-wallet' || value === 'ewallet') return 'e-wallet';
 		if (value === 'cash') return 'cash';
 		if (value === 'card') return 'card';
-		return 'ewallet';
+		return 'e-wallet';
 	}
 
 	function handleBack() {
@@ -90,7 +90,7 @@
 				method: 'PUT',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
-					amount: amount.trim(),
+					amount: String(amount.trim()),
 					transaction_type: transactionType
 				})
 			});
@@ -152,8 +152,8 @@
 					<input
 						id="payment-amount"
 						name="amount"
-						type="number"
 						min="0"
+						type="text"
 						step="0.0001"
 						required
 						bind:value={amount}
@@ -171,7 +171,7 @@
 						bind:value={transactionType}
 						class="select"
 					>
-						<option value="ewallet">E-wallet</option>
+						<option value="e-wallet">E-wallet</option>
 						<option value="cash">Cash</option>
 						<option value="card">Card</option>
 					</select>
