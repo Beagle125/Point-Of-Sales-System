@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Logo from '../assets/favicon.svg';
+	import Logo from '../assets/logo.jpg';
 	import '@fontsource/inika';
 
 	let home = $state();
@@ -7,7 +7,7 @@
 	let active = $derived(home);
 </script>
 
-<nav class="print:hidden flex h-16 items-center justify-between bg-surface-950 text-surface-50">
+<nav class="flex h-16 items-center justify-between bg-surface-950 text-surface-50 print:hidden">
 	<a href="/" class="p-4">
 		<img src={Logo} alt="Logo" class="size-10" />
 	</a>

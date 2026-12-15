@@ -1,6 +1,6 @@
 <script lang="ts">
 	import './layout.css';
-	import favicon from '#lib/assets/favicon.svg';
+	import favicon from '#lib/assets/logo.jpg';
 	import type { LayoutProps } from './$types';
 	import { onNavigate } from '$app/navigation';
 	import Navbar from '#lib/components/Navbar.svelte';
@@ -24,7 +24,7 @@
 	<link rel="icon" href={favicon} />
 </svelte:head>
 
-<div class="flex flex-col min-h-screen h-screen"> 
+<div class="flex h-screen min-h-screen flex-col">
 	<Navbar />
 	{@render children()}
 </div>
