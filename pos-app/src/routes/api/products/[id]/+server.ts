@@ -87,19 +87,21 @@ export const PUT: RequestHandler = async ({ params, request }) => {
 		.set({ name: body.name, unit_price: body.unit_price })
 		.where(eq(products.product_id, productId));
 
-	if (body.ingredients && body.ingredients.length > 0) {
+	if (body.ingredients) {
 		let ingredient_arr: number[] = body.ingredients;
 
 		// delete existing records
 		await db.delete(product_ingredients).where(eq(product_ingredients.product_id, productId));
 
 		//  update records
-		await db.insert(product_ingredients).values(
-			ingredient_arr.map((ingredient_id) => ({
-				product_id: productId,
-				ingredient_id: ingredient_id
-			}))
-		);
+		if (ingredient_arr.length > 0) {
+			await db.insert(product_ingredients).values(
+				ingredient_arr.map((ingredient_id) => ({
+					product_id: productId,
+					ingredient_id: ingredient_id
+				}))
+			);
+		}
 	}
 
 	return json({ success: true }, { status: 201 });
