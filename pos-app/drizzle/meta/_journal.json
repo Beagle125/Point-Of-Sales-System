@@ -15,6 +15,13 @@
       "when": 1796948461982,
       "tag": "0001_abnormal_dexter_bennett",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1797371591824,
+      "tag": "0002_wonderful_the_hood",
+      "breakpoints": true
     }
   ]
 }
