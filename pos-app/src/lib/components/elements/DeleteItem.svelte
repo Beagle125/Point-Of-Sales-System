@@ -30,7 +30,7 @@
 				class="w-full max-w-xl space-y-4 card bg-surface-100-900 p-4 shadow-xl {animation}"
 			>
 				<header class="flex items-center justify-between">
-					<Dialog.Title class="text-lg font-bold">Hello Skeleton</Dialog.Title>
+					<Dialog.Title class="text-lg font-bold">Delete Item</Dialog.Title>
 				</header>
 				<Dialog.Description>Are you sure you want to delete this entry?</Dialog.Description>
 				<footer class="flex justify-end gap-2">

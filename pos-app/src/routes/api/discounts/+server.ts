@@ -89,10 +89,10 @@ export const QUERY: RequestHandler = async ({ request }) => {
 			const uniqueOrderIds = Array.from(new Set(body.orders));
 			result = await db
 				.select({
-					ingredient_id: discounts.discount_id,
+					discount_id: discounts.discount_id,
 					name: discounts.name,
 					rate: discounts.rate,
-					ingredient_validity: discounts.discount_validity
+					discount_validity: discounts.discount_validity
 				})
 				.from(discounts)
 				.innerJoin(discount_orders, eq(discounts.discount_id, discount_orders.discount_id))
@@ -107,10 +107,10 @@ export const QUERY: RequestHandler = async ({ request }) => {
 		} else {
 			result = await db
 				.select({
-					ingredient_id: discounts.discount_id,
+					discount_id: discounts.discount_id,
 					name: discounts.name,
 					rate: discounts.rate,
-					ingredient_validity: discounts.discount_validity
+					discount_validity: discounts.discount_validity
 				})
 				.from(discounts)
 				.where(eq(discounts.discount_validity, 'valid'));

@@ -80,3 +80,24 @@ export const PUT: RequestHandler = async ({ params, request }) => {
 
 	return json({ success: true }, { status: 201 });
 };
+
+export const GET: RequestHandler = async ({ params }) => {
+	const discountId = Number(params.id);
+	if (!Number.isInteger(discountId) || discountId <= 0) {
+		return json({ error: 'Invalid discount ID.' }, { status: 400 });
+	}
+
+	const discount = await db.query.discounts.findFirst({
+		where: and(eq(discounts.discount_id, discountId), eq(discounts.discount_validity, 'valid'))
+	});
+
+	if (!discount) {
+		return json({ error: 'Discount not found or was deleted.' }, { status: 404 });
+	}
+
+	return json({
+		data: {
+			...discount
+		}
+	});
+};
